@@ -1,0 +1,107 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/mockDb";
+import { createBookingSchema } from "@/types";
+import { doBookingRangesOverlap } from "@/lib/courtSchedule";
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const statusFilter = searchParams.get("status");
+
+  let records = db.getBookings();
+  if (statusFilter && statusFilter !== "ALL") {
+    records = records.filter((b) => b.status === statusFilter);
+  }
+
+  return NextResponse.json({ success: true, count: records.length, data: records });
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const validated = createBookingSchema.parse(body);
+
+    // Conflict detection: verify court availability across entire booking duration range
+    const existingBookings = db.getBookings();
+    const conflict = existingBookings.find(
+      (b) =>
+        b.courtId === validated.courtId &&
+        b.date === validated.bookingDate &&
+        b.status !== "CANCELLED" &&
+        doBookingRangesOverlap(
+          b.timeSlot,
+          b.durationHours,
+          validated.timeSlot,
+          validated.durationHours
+        )
+    );
+
+    if (conflict) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Court slot collision: ${conflict.courtName} is already reserved at ${conflict.timeSlot} (${conflict.durationHours}h).`,
+        },
+        { status: 409 }
+      );
+    }
+
+    const created = db.createBooking(validated);
+    return NextResponse.json({ success: true, data: created }, { status: 201 });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err.errors ? err.errors : err.message },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id");
+
+  if (!id) {
+    return NextResponse.json(
+      { success: false, error: "Missing required booking id" },
+      { status: 400 }
+    );
+  }
+
+  const removed = db.deleteBooking(id);
+  if (!removed) {
+    return NextResponse.json(
+      { success: false, error: "Booking record not found" },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json({ success: true, message: `Booking ${id} deleted.` });
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { id, status } = body;
+
+    if (!id || !["CONFIRMED", "CHECKED_IN", "PENDING", "CANCELLED"].includes(status)) {
+      return NextResponse.json(
+        { success: false, error: "Valid booking 'id' and 'status' required." },
+        { status: 400 }
+      );
+    }
+
+    const updated = db.updateBookingStatus(id, status);
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "Booking record not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err.message || "Failed to update booking" },
+      { status: 400 }
+    );
+  }
+}
