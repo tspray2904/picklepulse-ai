@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import useSWR from "swr";
-import { Product, ShopOrder } from "@/types";
+import { Product, ShopOrder, PaymentMethod } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import { VietQRBox } from "@/components/ui/VietQRBox";
 import {
   ShoppingBag,
   ShoppingCart,
@@ -14,6 +15,8 @@ import {
   Search,
   Receipt,
   Package,
+  QrCode,
+  Banknote,
 } from "lucide-react";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
@@ -45,7 +48,8 @@ export function ProShopStorefront({
   const [customerName, setCustomerName] = useState(
     viewerRole === "CUSTOMER" ? "Nguyễn Thảo Vy" : "Khách vãng lai"
   );
-  const [customerEmail, setCustomerEmail] = useState("thaovy@pickleball.club");
+  const [customerPhone, setCustomerPhone] = useState("0905123456");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("VIETQR");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [recentReceipt, setRecentReceipt] = useState<ShopOrder | null>(null);
@@ -128,7 +132,8 @@ export function ProShopStorefront({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
-          customerEmail,
+          customerPhone,
+          paymentMethod,
           items: cartItems.map((i) => ({
             productId: i.product.id,
             quantity: i.quantity,
@@ -140,7 +145,7 @@ export function ProShopStorefront({
         setCheckoutError(
           typeof json.error === "string"
             ? json.error
-            : "Vui lòng kiểm tra lại họ tên, email và số lượng sản phẩm."
+            : "Vui lòng kiểm tra lại họ tên, số điện thoại (10 số) và số lượng."
         );
         return;
       }
@@ -166,10 +171,10 @@ export function ProShopStorefront({
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <ShoppingBag className="h-4 w-4 text-emerald-400" />
-                  <span>Cửa hàng Dụng cụ</span>
+                  <span>Cửa hàng Dụng cụ & Đồ uống</span>
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Chọn mua vợt, bóng thi đấu và phụ kiện chính hãng. Tồn kho được cập nhật tự động sau khi thanh toán.
+                  Chọn mua vợt, bóng thi đấu, phụ kiện và nước giải khát tại sân. Tồn kho tự động cập nhật sau khi thanh toán.
                 </p>
               </div>
 
@@ -229,9 +234,7 @@ export function ProShopStorefront({
                               : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                           }`}
                         >
-                          {isOutOfStock
-                            ? "Hết hàng"
-                            : `Còn ${product.stockQuantity} SP`}
+                          {isOutOfStock ? "Hết hàng" : `Còn ${product.stockQuantity} SP`}
                         </span>
                       </div>
 
@@ -369,16 +372,54 @@ export function ProShopStorefront({
 
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                  Email nhận hóa đơn
+                  Số điện thoại nhận hóa đơn
                 </label>
                 <input
-                  type="email"
+                  type="tel"
                   required
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  pattern="^0\d{9}$"
+                  placeholder="0905123456"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                 />
               </div>
+
+              {/* Payment Method */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("VIETQR")}
+                  className={`flex items-center justify-center gap-1 rounded-xl border py-1.5 text-[11px] font-semibold transition-colors ${
+                    paymentMethod === "VIETQR"
+                      ? "border-cyan-400 bg-cyan-500/15 text-cyan-300"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                  }`}
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  <span>VietQR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("CASH")}
+                  className={`flex items-center justify-center gap-1 rounded-xl border py-1.5 text-[11px] font-semibold transition-colors ${
+                    paymentMethod === "CASH"
+                      ? "border-emerald-400 bg-emerald-500/15 text-emerald-300"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                  }`}
+                >
+                  <Banknote className="h-3.5 w-3.5" />
+                  <span>Tiền mặt</span>
+                </button>
+              </div>
+
+              {paymentMethod === "VIETQR" && cartSubtotal > 0 && (
+                <VietQRBox
+                  compact
+                  amount={cartSubtotal}
+                  transferNote={`MUAHANG ${customerPhone}`}
+                />
+              )}
 
               {checkoutError && (
                 <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-[11px] text-rose-300">
@@ -413,10 +454,11 @@ export function ProShopStorefront({
                   <span className="font-mono">{recentReceipt.receiptNumber}</span>
                 </div>
                 <div className="text-[11px] text-zinc-200">
-                  Cảm ơn {recentReceipt.customerName}! Vui lòng nhận hàng tại quầy câu lạc bộ.
+                  Cảm ơn {recentReceipt.customerName} ({recentReceipt.customerPhone})! Vui lòng nhận hàng tại quầy câu lạc bộ.
                 </div>
                 <div className="text-[11px] font-mono text-emerald-400">
-                  Đã thu: {formatCurrency(recentReceipt.totalAmount)}
+                  {recentReceipt.paymentMethod === "VIETQR" ? "Chuyển khoản VietQR" : "Tiền mặt"} •{" "}
+                  {formatCurrency(recentReceipt.totalAmount)}
                 </div>
               </div>
             )}

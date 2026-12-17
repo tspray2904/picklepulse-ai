@@ -57,6 +57,77 @@ export function doBookingRangesOverlap(
   return startA < endB && startB < endA;
 }
 
+export const PEAK_START_MINUTES = 17 * 60; // 17:00
+export const PEAK_END_MINUTES = 21 * 60;   // 21:00 (tính tới 21:00)
+export const PEAK_HOUR_MULTIPLIER = 1.3;   // Phụ thu +30% giờ vàng
+export const DEMO_PADDLE_RENTAL_FEE = 40000; // 40.000đ/lượt thuê vợt dùng thử
+
+export function isPeakSlot(timeStr: string): boolean {
+  const m = timeToMinutes(timeStr);
+  return m >= PEAK_START_MINUTES && m < PEAK_END_MINUTES;
+}
+
+export interface BookingPriceBreakdown {
+  baseCourtFee: number;
+  peakSurcharge: number;
+  rentalFee: number;
+  totalPrice: number;
+  hasPeakHours: boolean;
+}
+
+/**
+ * Tính tiền đặt sân theo từng block 30 phút, tự động cộng +30% cho phần thời gian rơi vào Giờ vàng (17:00 - 21:00).
+ */
+export function calculateBookingPrice(
+  baseHourlyRate: number,
+  timeSlot: string,
+  durationHours: number,
+  includePaddleRental: boolean
+): BookingPriceBreakdown {
+  const startMin = timeToMinutes(timeSlot);
+  const steps = Math.max(1, Math.round(durationHours * 2)); // mỗi bước 30 phút = 0.5h
+  const halfHourRate = baseHourlyRate * 0.5;
+
+  let baseCourtFee = 0;
+  let peakSurcharge = 0;
+
+  for (let i = 0; i < steps; i++) {
+    const slotStart = startMin + i * 30;
+    baseCourtFee += halfHourRate;
+    if (slotStart >= PEAK_START_MINUTES && slotStart < PEAK_END_MINUTES) {
+      peakSurcharge += Math.round(halfHourRate * (PEAK_HOUR_MULTIPLIER - 1));
+    }
+  }
+
+  const rentalFee = includePaddleRental ? DEMO_PADDLE_RENTAL_FEE : 0;
+  return {
+    baseCourtFee: Math.round(baseCourtFee),
+    peakSurcharge: Math.round(peakSurcharge),
+    rentalFee,
+    totalPrice: Math.round(baseCourtFee + peakSurcharge + rentalFee),
+    hasPeakHours: peakSurcharge > 0,
+  };
+}
+
+/**
+ * Sinh danh sách ngày đặt cố định hàng tuần (cách nhau 7 ngày).
+ */
+export function generateRecurringDates(startDate: string, repeatWeeks: number = 1): string[] {
+  const count = Math.max(1, Math.min(12, Math.floor(repeatWeeks)));
+  const [y, m, d] = startDate.split("-").map(Number);
+  if (!y || !m || !d) return [startDate];
+
+  const dates: string[] = [];
+  for (let w = 0; w < count; w++) {
+    const dt = new Date(Date.UTC(y, m - 1, d + w * 7));
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getUTCDate()).padStart(2, "0");
+    dates.push(`${yy}-${mm}-${dd}`);
+  }
+  return dates;
+}
+
 /**
  * Finds an active (non-cancelled) booking overlapping a given court/date/slot window.
  */

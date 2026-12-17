@@ -62,8 +62,8 @@ export function ProductModal({
       sku: initialData?.sku || "",
       brand: initialData?.brand || "Selkirk",
       category: initialData?.category || "PADDLE",
-      costPrice: initialData?.costPrice || 90.0,
-      retailPrice: initialData?.retailPrice || 149.99,
+      costPrice: initialData?.costPrice || 2900000,
+      retailPrice: initialData?.retailPrice || 4800000,
       stockQuantity: initialData?.stockQuantity || 12,
       lowStockThreshold: initialData?.lowStockThreshold || 5,
     },
@@ -223,11 +223,11 @@ export function ProductModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Giá vốn nhập hàng ($)
+              Giá vốn nhập hàng (VNĐ)
             </label>
             <input
               type="number"
-              step="0.01"
+              step="1000"
               {...register("costPrice", { valueAsNumber: true })}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             />
@@ -240,11 +240,11 @@ export function ProductModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Giá bán lẻ ($)
+              Giá bán lẻ (VNĐ)
             </label>
             <input
               type="number"
-              step="0.01"
+              step="1000"
               {...register("retailPrice", { valueAsNumber: true })}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             />

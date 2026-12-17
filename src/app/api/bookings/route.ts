@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/mockDb";
 import { createBookingSchema } from "@/types";
-import { doBookingRangesOverlap } from "@/lib/courtSchedule";
+import { doBookingRangesOverlap, generateRecurringDates } from "@/lib/courtSchedule";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -20,33 +20,48 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validated = createBookingSchema.parse(body);
 
-    // Conflict detection: verify court availability across entire booking duration range
-    const existingBookings = db.getBookings();
-    const conflict = existingBookings.find(
-      (b) =>
-        b.courtId === validated.courtId &&
-        b.date === validated.bookingDate &&
-        b.status !== "CANCELLED" &&
-        doBookingRangesOverlap(
-          b.timeSlot,
-          b.durationHours,
-          validated.timeSlot,
-          validated.durationHours
-        )
+    const targetDates = generateRecurringDates(
+      validated.bookingDate,
+      validated.repeatWeeks
     );
 
-    if (conflict) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Trùng khung giờ: ${conflict.courtName} đã có người đặt lúc ${conflict.timeSlot} (${conflict.durationHours} giờ).`,
-        },
-        { status: 409 }
+    // Conflict detection across every date in the single/recurring booking series
+    const existingBookings = db.getBookings();
+    for (const dateStr of targetDates) {
+      const conflict = existingBookings.find(
+        (b) =>
+          b.courtId === validated.courtId &&
+          b.date === dateStr &&
+          b.status !== "CANCELLED" &&
+          doBookingRangesOverlap(
+            b.timeSlot,
+            b.durationHours,
+            validated.timeSlot,
+            validated.durationHours
+          )
       );
+
+      if (conflict) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Trùng khung giờ ngày ${dateStr}: ${conflict.courtName} đã có người đặt lúc ${conflict.timeSlot} (${conflict.durationHours} giờ).`,
+          },
+          { status: 409 }
+        );
+      }
     }
 
-    const created = db.createBooking(validated);
-    return NextResponse.json({ success: true, data: created }, { status: 201 });
+    const createdList = db.createRecurringBookings(validated);
+    return NextResponse.json(
+      {
+        success: true,
+        data: createdList[0],
+        createdBookings: createdList,
+        count: createdList.length,
+      },
+      { status: 201 }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.errors ? err.errors : err.message },

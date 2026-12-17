@@ -157,12 +157,12 @@ export async function POST(request: NextRequest) {
           nguoiChoi: "Lê Hải Yến",
           san: "Sân 4 (Ngoài trời - Có đèn)",
           khungGio: "Hôm nay, 18:30 - 20:00",
-          soTienHoan: 85.0,
+          soTienHoan: "332.500đ",
           maToChuc: CURRENT_ORGANIZATION_ID,
         },
         proposalText:
-          "⚠️ **Yêu cầu xác nhận thao tác nhạy cảm:**\n\nTôi đã chuẩn bị lệnh hủy lịch đặt sân của **Lê Hải Yến** (Mã `b-3`, Sân 4). Thao tác này sẽ hoàn **$85.00** vào ví tín dụng hội viên và mở trống lại khung giờ sân.",
-        actionButtonText: "Xác nhận hủy sân & Hoàn $85",
+          "⚠️ **Yêu cầu xác nhận thao tác nhạy cảm:**\n\nTôi đã chuẩn bị lệnh hủy lịch đặt sân của **Lê Hải Yến** (Mã `b-3`, Sân 4). Thao tác này sẽ hoàn **332.500đ** vào ví tín dụng hội viên và mở trống lại khung giờ sân.",
+        actionButtonText: "Xác nhận hủy sân & Hoàn 332.500đ",
       });
     }
 
@@ -196,12 +196,12 @@ export async function POST(request: NextRequest) {
           sku: "BAL-FRA-X40-03",
           tenSanPham: "Bóng Pickleball Franklin X-40 (Hộp 3 quả)",
           soLuongNhap: 20,
-          tongGiaVon: 110.0,
+          tongGiaVon: 2200000,
           maToChuc: CURRENT_ORGANIZATION_ID,
         },
         proposalText:
-          "📦 **Yêu cầu xác nhận giao dịch tài chính:**\n\nBóng Franklin X-40 hiện dưới ngưỡng an toàn (còn 3 hộp, ngưỡng tối thiểu: 10). Tôi đã soạn đơn nhập sỉ **20 hộp** với giá vốn **$5.50/hộp (tổng $110.00)**.",
-        actionButtonText: "Phê duyệt đơn nhập $110.00",
+          "📦 **Yêu cầu xác nhận giao dịch tài chính:**\n\nBóng Franklin X-40 hiện dưới ngưỡng an toàn (còn 3 hộp, ngưỡng tối thiểu: 10). Tôi đã soạn đơn nhập sỉ **20 hộp** với giá vốn **110.000đ/hộp (tổng 2.200.000đ)**.",
+        actionButtonText: "Phê duyệt đơn nhập 2.200.000đ",
       });
     }
 
@@ -218,13 +218,13 @@ export async function POST(request: NextRequest) {
     if (query.includes("mưa") || query.includes("thời tiết") || query.includes("ngoài trời") || query.includes("rain") || query.includes("weather") || query.includes("outdoor")) {
       const policyDoc = ragDocs.find((d) => d.category === "POLICY");
       responseText = `🌧️ **Cảnh báo thời tiết & Chính sách hoàn tiền khi mưa:**\n\nDự báo có xác suất mưa 80% vào tối nay bắt đầu từ khoảng 18:30.\n\nTheo **${policyDoc ? policyDoc.title : "Quy định #4"}**:\n- Người chơi đặt sân ngoài trời (Sân 4, 5, 6) được đổi lịch miễn phí hoặc nhận **100% số dư tín dụng CLB**.\n- Hiện có 2 lịch đặt sân ngoài trời tối nay bị ảnh hưởng.\n\nBạn có muốn tôi soạn thông báo đổi lịch hoặc lập phiếu hoàn tín dụng không?${ragGroundingNote}`;
-    } else if (query.includes("dùng thử") || query.includes("thuê vợt") || query.includes("demo") || query.includes("rental") || query.includes("10")) {
-      responseText = `🎾 **Chương trình thuê vợt dùng thử (Demo):**\n\nNgười chơi có thể thuê các dòng vợt cao cấp (Joola Perseus 3S, Selkirk Power Air) với phí **$10.00/lượt**.\n\nƯu đãi đặc biệt: **100% phí thuê $10.00 sẽ được khấu trừ** khi mua bất kỳ vợt mới nào tại Pro Shop trong vòng **14 ngày**!${ragGroundingNote}`;
+    } else if (query.includes("dùng thử") || query.includes("thuê vợt") || query.includes("demo") || query.includes("rental") || query.includes("40")) {
+      responseText = `🎾 **Chương trình thuê vợt dùng thử (Demo):**\n\nNgười chơi có thể thuê các dòng vợt cao cấp (Joola Perseus 3S, Selkirk Power Air) với phí **40.000đ/lượt**.\n\nƯu đãi đặc biệt: **100% phí thuê 40.000đ sẽ được khấu trừ** khi mua bất kỳ vợt mới nào tại Cửa hàng dụng cụ trong vòng **14 ngày**!${ragGroundingNote}`;
     } else if (query.includes("khuỷu tay") || query.includes("đau tay") || query.includes("joola") || query.includes("xoáy") || query.includes("vợt") || query.includes("tennis elbow") || query.includes("spin") || query.includes("paddle")) {
-      responseText = `🏓 **Tư vấn chọn vợt phù hợp (Theo thông số kỹ thuật):**\n\nNếu bạn muốn bảo vệ khuỷu tay (hạn chế chấn thương tennis elbow) và tạo xoáy tốt, tôi khuyên dùng **Joola Perseus 3S 16mm** ($249.99):\n- **Lõi Polymer tổ ong 16mm**: Hấp thụ lực và giảm rung chấn khi tiếp xúc bóng.\n- **Mặt Carbon nhám**: Tăng ma sát giúp đánh topspin cực xoáy.\n- **Đạt chuẩn USAPA**: Được phép dùng trong các giải đấu chính thức.\n\nCửa hàng hiện còn **4 cây** và có sẵn vợt dùng thử với giá $10/lượt!${ragGroundingNote}`;
+      responseText = `🏓 **Tư vấn chọn vợt phù hợp (Theo thông số kỹ thuật):**\n\nNếu bạn muốn bảo vệ khuỷu tay (hạn chế chấn thương tennis elbow) và tạo xoáy tốt, tôi khuyên dùng **Joola Perseus 3S 16mm** (5.500.000đ):\n- **Lõi Polymer tổ ong 16mm**: Hấp thụ lực và giảm rung chấn khi tiếp xúc bóng.\n- **Mặt Carbon nhám**: Tăng ma sát giúp đánh topspin cực xoáy.\n- **Đạt chuẩn USAPA**: Được phép dùng trong các giải đấu chính thức.\n\nCửa hàng hiện còn **4 cây** và có sẵn vợt dùng thử với giá 40.000đ/lượt!${ragGroundingNote}`;
     } else if (query.includes("doanh thu") || query.includes("công suất") || query.includes("hôm nay") || query.includes("báo cáo") || query.includes("revenue") || query.includes("utilization") || query.includes("today") || query.includes("kpi")) {
       toolInvoked = "generate_report";
-      responseText = `📊 **Tóm tắt hiệu suất vận hành hôm nay:**\n\n- **Tổng doanh thu hôm nay:** $3,420.00 (+14.8% so với hôm qua)\n  - Doanh thu đặt sân: $2,100.00\n  - Doanh thu Pro Shop: $1,320.00\n- **Tỷ lệ lấp đầy trung bình:** 86.5% (Sân 1 & Sân 2 đạt 94% và 91%)\n- **Lượt người chơi hôm nay:** 148 người đã check-in\n- **Phiếu bảo trì đang mở:** 2 phiếu (đèn Sân 4 đã xử lý, đang kiểm tra độ căng lưới Sân 6).`;
+      responseText = `📊 **Tóm tắt hiệu suất vận hành hôm nay:**\n\n- **Tổng doanh thu hôm nay:** 85.500.000đ (+14.8% so với hôm qua)\n  - Doanh thu đặt sân: 52.500.000đ\n  - Doanh thu Cửa hàng dụng cụ: 33.000.000đ\n- **Tỷ lệ lấp đầy trung bình:** 86.5% (Sân 1 & Sân 2 đạt 94% và 91%)\n- **Lượt người chơi hôm nay:** 148 người đã nhận sân\n- **Phiếu bảo trì đang mở:** 2 phiếu (đèn Sân 4 đã xử lý, đang kiểm tra độ căng lưới Sân 6).`;
     } else {
       responseText = `Tôi đã tiếp nhận yêu cầu: **"${safeMessage}"** trong ngữ cảnh trang **${activeContext}** (Đơn vị: \`${CURRENT_ORGANIZATION_ID}\`).\n\nCác sân hiện đạt hiệu suất cao (86.5%). Bạn có thể yêu cầu tôi tra cứu quy định CLB, kiểm tra tồn kho hoặc tạo lệnh nhập hàng/hủy sân có xác nhận.`;
     }

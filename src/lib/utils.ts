@@ -6,10 +6,18 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount);
+  return `${new Intl.NumberFormat("vi-VN").format(Math.round(amount))}đ`;
+}
+
+export function formatCompactVND(amount: number): string {
+  if (amount >= 1_000_000) {
+    const tr = amount / 1_000_000;
+    return `${Number.isInteger(tr) ? tr : tr.toFixed(1)}tr`;
+  }
+  if (amount >= 1_000) {
+    return `${Math.round(amount / 1_000)}k`;
+  }
+  return `${Math.round(amount)}đ`;
 }
 
 export function formatDate(date: string | Date): string {

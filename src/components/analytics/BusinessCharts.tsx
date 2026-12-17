@@ -17,7 +17,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { RevenueDataPoint, CourtOccupancyDataPoint, CategorySalesDataPoint } from "@/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatCompactVND } from "@/lib/utils";
 
 interface BusinessChartsProps {
   revenueHistory: RevenueDataPoint[];
@@ -82,7 +82,7 @@ export function BusinessCharts({
                 stroke="#71717a"
                 fontSize={11}
                 tickLine={false}
-                tickFormatter={(val) => `$${val}`}
+                tickFormatter={(val) => formatCompactVND(Number(val))}
               />
               <Tooltip
                 contentStyle={{

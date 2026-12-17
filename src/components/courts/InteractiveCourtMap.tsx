@@ -7,9 +7,10 @@ import {
   ALL_FACILITY_SLOTS_30M,
   ALL_FACILITY_SLOTS_60M,
   findOverlappingBooking,
+  isPeakSlot,
   TimeSlotOption,
 } from "@/lib/courtSchedule";
-import { MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import { MapPin, Calendar, CheckCircle2, Flame } from "lucide-react";
 
 export const FACILITY_TIME_SLOTS = ALL_FACILITY_SLOTS_30M;
 
@@ -141,7 +142,7 @@ export function InteractiveCourtMap({
           ))}
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-zinc-400">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 inline-block" />
             Trống (Nhấn để đặt)
@@ -154,6 +155,10 @@ export function InteractiveCourtMap({
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400 inline-block" />
             Chờ xác nhận
           </span>
+          <span className="flex items-center gap-1 text-amber-300">
+            <Flame className="h-3 w-3 text-amber-400" />
+            Giờ vàng 17:00–21:00 (+30%)
+          </span>
         </div>
       </div>
 
@@ -165,14 +170,25 @@ export function InteractiveCourtMap({
               <th className="p-3 font-semibold sticky left-0 z-20 bg-zinc-900 border-r border-zinc-800 min-w-[175px]">
                 Sân / Loại sân
               </th>
-              {visibleSlots.map((slot) => (
-                <th
-                  key={slot.value}
-                  className="px-2 py-2.5 text-center font-mono text-[11px] whitespace-nowrap min-w-[92px] border-r border-zinc-800/40"
-                >
-                  {slot.label}
-                </th>
-              ))}
+              {visibleSlots.map((slot) => {
+                const peak = isPeakSlot(slot.value);
+                return (
+                  <th
+                    key={slot.value}
+                    title={peak ? "Giờ vàng (17:00 - 21:00): phụ thu +30%" : "Giờ thường"}
+                    className={`px-2 py-2 text-center font-mono text-[11px] whitespace-nowrap min-w-[92px] border-r border-zinc-800/40 ${
+                      peak ? "bg-amber-500/10 text-amber-200" : ""
+                    }`}
+                  >
+                    <div>{slot.label}</div>
+                    {peak && (
+                      <div className="text-[9px] font-sans font-bold text-amber-400 leading-tight">
+                        Giờ vàng
+                      </div>
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/80">

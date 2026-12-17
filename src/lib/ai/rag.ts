@@ -29,12 +29,12 @@ Các sân ngoài trời (Sân 4, Sân 5 và Sân 6) áp dụng chính sách bả
     title: "Quy định #9: Chương trình thuê vợt dùng thử (Demo) & Khấu trừ khi mua",
     category: "POLICY",
     content: `QUY ĐỊNH #9: CHƯƠNG TRÌNH THUÊ VỢT DÙNG THỬ (DEMO).
-1. Người chơi được thuê tối đa 2 cây vợt dùng thử cao cấp mỗi lượt với mức phí cố định $10.00.
-2. 100% phí thuê vợt ($10.00) được khấu trừ trực tiếp khi mua bất kỳ vợt mới nào tại Pro Shop trong vòng 14 ngày.
-3. Vợt thuê trả về bị nứt, gãy hoặc mất viền bảo vệ sẽ chịu phí bồi thường $50.00 nếu chưa tham gia gói bảo vệ hội viên.`,
+1. Người chơi được thuê tối đa 2 cây vợt dùng thử cao cấp mỗi lượt với mức phí cố định 40.000đ.
+2. 100% phí thuê vợt (40.000đ) được khấu trừ trực tiếp khi mua bất kỳ vợt mới nào tại Cửa hàng dụng cụ trong vòng 14 ngày.
+3. Vợt thuê trả về bị nứt, gãy hoặc mất viền bảo vệ sẽ chịu phí bồi thường 1.200.000đ nếu chưa tham gia gói bảo vệ hội viên.`,
     metadata: { ruleId: "POL-09", creditDays: 14 },
     keywords: [
-      "thuê", "vợt", "dùng thử", "khấu trừ", "mua vợt", "10", "tín dụng", "bồi thường",
+      "thuê", "vợt", "dùng thử", "khấu trừ", "mua vợt", "40000", "40k", "10", "tín dụng", "bồi thường",
       "demo", "paddle", "rental", "fee", "credit", "purchase", "damage", "selkirk", "joola",
     ],
   },
@@ -42,14 +42,14 @@ Các sân ngoài trời (Sân 4, Sân 5 và Sân 6) áp dụng chính sách bả
     id: "kb-3",
     title: "Thông số kỹ thuật vợt Joola Perseus 3S 16mm",
     category: "EQUIPMENT_SPEC",
-    content: `THÔNG SỐ KỸ THUẬT: JOOLA PERSEUS 3S 16MM (Phiên bản Ben Johns).
+    content: `THÔNG SỐ KỸ THUẬT: JOOLA PERSEUS 3S 16MM (Phiên bản Ben Johns - Giá 5.500.000đ).
 - Lõi: Polymer tổ ong 16mm giúp kiểm soát bóng và giảm rung chấn tối đa.
 - Mặt vợt: Carbon nhám tăng ma sát tạo xoáy topspin vượt trội.
 - Trọng lượng: 7.8 - 8.2 oz (Cân bằng).
 - Chu vi tay cầm: 4.25 inch (Feel-Tec Pure Grip).
 - Chuẩn thi đấu USAPA: Đạt chuẩn thi đấu giải chính thức.
 - Phù hợp cho: Người chơi trung cấp đến chuyên nghiệp cần kiểm soát và bảo vệ khuỷu tay (hạn chế đau tay tennis elbow).`,
-    metadata: { sku: "PAD-JLA-PER-01", price: 249.99, level: "intermediate_pro" },
+    metadata: { sku: "PAD-JLA-PER-01", price: 5500000, level: "intermediate_pro" },
     keywords: [
       "joola", "perseus", "3s", "xoáy", "kiểm soát", "16mm", "đau khuỷu tay", "giảm chấn",
       "spin", "control", "tennis elbow", "ben johns", "carbon",
@@ -59,13 +59,13 @@ Các sân ngoài trời (Sân 4, Sân 5 và Sân 6) áp dụng chính sách bả
     id: "kb-4",
     title: "Thông số kỹ thuật vợt Selkirk Vanguard Power Air Invikta",
     category: "EQUIPMENT_SPEC",
-    content: `THÔNG SỐ KỸ THUẬT: SELKIRK VANGUARD POWER AIR INVIKTA.
+    content: `THÔNG SỐ KỸ THUẬT: SELKIRK VANGUARD POWER AIR INVIKTA (Giá 4.900.000đ).
 - Lõi: SuperCore Polymer 13mm tối ưu lực đánh bùng nổ và phản xạ nhanh trên lưới.
 - Mặt vợt: Lai 4 lớp Carbon + Sợi thủy tinh QuadFlex.
 - Viền: Thiết kế không viền Aero-DuraEdge giảm lực cản không khí, tăng tốc độ vung vợt.
 - Trọng lượng: 7.7 - 8.1 oz.
 - Phù hợp cho: Lối đánh tấn công mạnh mẽ từ cuối sân và xử lý tốc độ cao ở khu vực gần lưới.`,
-    metadata: { sku: "PAD-SLK-AIR-02", price: 229.99, level: "power_attacker" },
+    metadata: { sku: "PAD-SLK-AIR-02", price: 4900000, level: "power_attacker" },
     keywords: [
       "selkirk", "power air", "invikta", "lực đánh", "tấn công", "không viền", "tốc độ",
       "power", "edgeless", "speed", "fast",

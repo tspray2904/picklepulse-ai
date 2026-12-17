@@ -8,8 +8,8 @@ export async function POST(request: NextRequest) {
     // AI suggestions generator for product specifications and marketing copy
     const suggestions = {
       description: `Thiết kế dành cho người chơi Pickleball yêu thích cảm giác bóng tinh tế kết hợp lực đánh mạnh mẽ. Mẫu ${name || "Vợt Pro"} thương hiệu ${brand || "Cao cấp"} sử dụng lớp phủ sợi carbon nhám tăng độ bám bóng và khả năng tạo xoáy vượt trội. Đạt chuẩn thi đấu USAPA.`,
-      suggestedRetailPrice: 199.99,
-      suggestedCostPrice: 110.0,
+      suggestedRetailPrice: 4800000,
+      suggestedCostPrice: 2900000,
       specs: {
         weight: "7.9 - 8.2 oz",
         coreThickness: "Lõi Polymer 16 mm",

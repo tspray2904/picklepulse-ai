@@ -21,19 +21,25 @@ export interface Court {
   status: "ACTIVE" | "MAINTENANCE" | "RESERVED_EVENT";
 }
 
+export type PaymentMethod = "CASH" | "VIETQR";
+
 export interface Booking {
   id: string;
   checkinCode: string;
   courtId: string;
   courtName: string;
   playerName: string;
-  playerEmail: string;
+  playerPhone: string;
+  playerEmail?: string;
   date: string;
   timeSlot: string;
   durationHours: number;
   status: "CONFIRMED" | "CHECKED_IN" | "CANCELLED" | "PENDING";
   rental: string;
   totalPrice: number;
+  paymentMethod: PaymentMethod;
+  recurringSeriesId?: string;
+  recurringLabel?: string;
   createdAt: string;
 }
 
@@ -98,9 +104,11 @@ export interface ShopOrder {
   id: string;
   receiptNumber: string;
   customerName: string;
-  customerEmail: string;
+  customerPhone: string;
+  customerEmail?: string;
   items: ShopOrderItem[];
   totalAmount: number;
+  paymentMethod: PaymentMethod;
   status: "PAID" | "PICKED_UP";
   createdAt: string;
 }
@@ -109,11 +117,20 @@ export interface ShopOrder {
 export const createBookingSchema = z.object({
   courtId: z.string().min(1, "Vui lòng chọn sân"),
   playerName: z.string().min(2, "Vui lòng nhập họ tên người chơi"),
-  playerEmail: z.string().email("Địa chỉ email không hợp lệ"),
+  playerPhone: z
+    .string()
+    .regex(/^0\d{9}$/, "Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0"),
+  playerEmail: z
+    .string()
+    .email("Địa chỉ email không hợp lệ")
+    .optional()
+    .or(z.literal("")),
   bookingDate: z.string().min(1, "Vui lòng chọn ngày đặt"),
   timeSlot: z.string().min(1, "Vui lòng chọn khung giờ"),
   durationHours: z.number().min(1).max(3),
   includePaddleRental: z.boolean(),
+  paymentMethod: z.enum(["CASH", "VIETQR"]).default("VIETQR"),
+  repeatWeeks: z.number().int().min(1).max(12).default(1),
 });
 
 export const createProductSchema = z.object({
@@ -136,7 +153,15 @@ export const createProductSchema = z.object({
 
 export const createOrderSchema = z.object({
   customerName: z.string().min(2, "Vui lòng nhập tên khách hàng"),
-  customerEmail: z.string().email("Địa chỉ email không hợp lệ"),
+  customerPhone: z
+    .string()
+    .regex(/^0\d{9}$/, "Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0"),
+  customerEmail: z
+    .string()
+    .email("Địa chỉ email không hợp lệ")
+    .optional()
+    .or(z.literal("")),
+  paymentMethod: z.enum(["CASH", "VIETQR"]).default("VIETQR"),
   items: z
     .array(
       z.object({

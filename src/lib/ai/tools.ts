@@ -145,7 +145,7 @@ export async function executeTool(
       }
       return {
         success: true,
-        result: `Đã nhập bổ sung tồn kho cho SKU ${parameters.sku}: Thêm ${parameters.quantity} sản phẩm. Tổng giá vốn lô hàng: $${parameters.wholesaleCost}. Đã ghi nhật ký hệ thống.`,
+        result: `Đã nhập bổ sung tồn kho cho SKU ${parameters.sku}: Thêm ${parameters.quantity} sản phẩm. Tổng giá vốn lô hàng: ${new Intl.NumberFormat("vi-VN").format(Number(parameters.wholesaleCost))}đ. Đã ghi nhật ký hệ thống.`,
       };
     }
     case "cancel_or_reschedule_court": {

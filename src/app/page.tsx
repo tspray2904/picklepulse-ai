@@ -18,8 +18,9 @@ import { ProShopStorefront } from "@/components/shop/ProShopStorefront";
 import { Booking, Court, Product, AnalyticsSummary } from "@/types";
 import { TableSummary } from "@/lib/ai/structuredOutput";
 import { formatCurrency } from "@/lib/utils";
+import { isPeakSlot } from "@/lib/courtSchedule";
 import {
-  DollarSign,
+  Wallet,
   CalendarCheck,
   Users,
   PlusCircle,
@@ -149,11 +150,20 @@ export default function DashboardPage() {
         return;
       }
 
-      if (res.data?.id) {
-        setCustomerBookingIds((prev) => [res.data.id, ...prev]);
+      const createdList: Booking[] = Array.isArray(res.createdBookings)
+        ? res.createdBookings
+        : res.data
+        ? [res.data]
+        : [];
+      if (createdList.length > 0) {
+        setCustomerBookingIds((prev) => [...createdList.map((b) => b.id), ...prev]);
       }
 
-      setFeedbackNotice(`Đặt sân thành công! Mã nhận sân: ${res.data.checkinCode}`);
+      const noticeMsg =
+        (res.count || createdList.length) > 1
+          ? `Đặt lịch cố định ${res.count || createdList.length} tuần thành công! Mã đầu: ${res.data.checkinCode}`
+          : `Đặt sân thành công! Mã nhận sân: ${res.data.checkinCode}`;
+      setFeedbackNotice(noticeMsg);
       setTimeout(() => setFeedbackNotice(null), 4000);
       mutateBookings();
       mutateAnalytics();
@@ -241,7 +251,10 @@ export default function DashboardPage() {
           <div>
             <span className="font-semibold text-white block">{row.playerName}</span>
             {activeRole !== "CUSTOMER" && (
-              <span className="text-[10px] text-zinc-500">{row.playerEmail}</span>
+              <span className="text-[10px] text-zinc-400 block">{row.playerPhone}</span>
+            )}
+            {row.recurringLabel && (
+              <span className="text-[10px] text-emerald-400 block">{row.recurringLabel}</span>
             )}
           </div>
         ),
@@ -252,11 +265,18 @@ export default function DashboardPage() {
         header: "Khung giờ",
         sortable: true,
         render: (row) => (
-          <div className="flex items-center gap-1.5 text-zinc-300">
-            <Clock className="h-3.5 w-3.5 text-zinc-500" />
-            <span>
-              {row.date}, {row.timeSlot} ({row.durationHours} giờ)
-            </span>
+          <div className="flex flex-col gap-0.5 text-zinc-300">
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+              <span>
+                {row.date}, {row.timeSlot} ({row.durationHours} giờ)
+              </span>
+            </div>
+            {isPeakSlot(row.timeSlot) && (
+              <span className="text-[10px] font-medium text-amber-400 pl-5">
+                Giờ vàng (+30%)
+              </span>
+            )}
           </div>
         ),
       },
@@ -285,7 +305,14 @@ export default function DashboardPage() {
         header: "Tổng tiền",
         sortable: true,
         render: (row) => (
-          <span className="font-bold text-zinc-100">{formatCurrency(row.totalPrice)}</span>
+          <div>
+            <span className="font-bold text-zinc-100 block">{formatCurrency(row.totalPrice)}</span>
+            {row.paymentMethod && (
+              <span className="text-[10px] text-zinc-500">
+                {row.paymentMethod === "VIETQR" ? "VietQR" : "Tiền mặt"}
+              </span>
+            )}
+          </div>
         ),
       },
     ];
@@ -469,7 +496,7 @@ export default function DashboardPage() {
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header />
 
-        <main className="flex-1 overflow-y-auto p-6 space-y-6">
+        <main className="flex-1 overflow-y-auto p-6 pb-24 space-y-6">
           {feedbackNotice && (
             <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-3 text-xs text-emerald-300">
               <div className="flex items-center gap-2">
@@ -524,10 +551,10 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <MetricCard
                 title="Doanh thu hôm nay"
-                value={formatCurrency(analytics?.kpis.totalRevenueToday || 3420.0)}
+                value={formatCurrency(analytics?.kpis.totalRevenueToday || 85500000)}
                 change={analytics?.kpis.revenueChangePct || 14.8}
                 changePeriod="so với hôm qua"
-                icon={DollarSign}
+                icon={Wallet}
                 iconColor="text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
                 badge="Chỉ Chủ CLB"
               />
@@ -656,7 +683,7 @@ export default function DashboardPage() {
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-1">
                   <div className="text-xs font-bold text-cyan-400">Dụng cụ & Thuê vợt</div>
                   <p className="text-xs text-zinc-300">
-                    “Phí $10 thuê vợt dùng thử được khấu trừ khi mua vợt mới ra sao?”
+                    “Phí 40.000đ thuê vợt dùng thử được khấu trừ khi mua vợt mới ra sao?”
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-1">
@@ -820,7 +847,7 @@ export default function DashboardPage() {
                   filterOptions={{
                     key: "category",
                     label: "Danh mục",
-                    options: ["PADDLE", "BALLS", "APPAREL", "ACCESSORY"],
+                    options: ["PADDLE", "BALLS", "APPAREL", "ACCESSORY", "BEVERAGE_SNACK"],
                     optionLabels: CATEGORY_VIET,
                   }}
                 />

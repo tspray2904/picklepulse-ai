@@ -40,13 +40,13 @@ const PARAM_LABELS_VIET: Record<string, string> = {
   sku: "Mã hàng",
   tenSanPham: "Tên sản phẩm",
   soLuongNhap: "Số lượng nhập",
-  tongGiaVon: "Tổng giá vốn ($)",
+  tongGiaVon: "Tổng giá vốn (VNĐ)",
   maToChuc: "Mã đơn vị CLB",
   maDatSan: "Mã đặt sân",
   nguoiChoi: "Người chơi",
   san: "Sân",
   khungGio: "Khung giờ",
-  soTienHoan: "Số tiền hoàn ($)",
+  soTienHoan: "Số tiền hoàn",
 };
 
 function renderSimpleBold(text: string) {
@@ -105,7 +105,7 @@ export function AICommandBar() {
         return [
           "Nhập bổ sung tồn kho bóng sắp hết",
           "Vợt nào giúp giảm đau khuỷu tay tốt nhất?",
-          "Chính sách khấu trừ $10 thuê vợt dùng thử ra sao?",
+          "Chính sách khấu trừ 40.000đ thuê vợt dùng thử ra sao?",
         ];
       case "financials":
       case "dashboard":

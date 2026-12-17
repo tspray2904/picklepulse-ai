@@ -1,6 +1,15 @@
-import { Court, Booking, Product, AnalyticsSummary, ShopOrder, ShopOrderItem } from "@/types";
+import {
+  Court,
+  Booking,
+  Product,
+  AnalyticsSummary,
+  ShopOrder,
+  ShopOrderItem,
+  PaymentMethod,
+} from "@/types";
+import { calculateBookingPrice, generateRecurringDates } from "@/lib/courtSchedule";
 
-// In-memory persistent state during server execution
+// In-memory persistent state during server execution (VNĐ market-realistic pricing)
 let courts: Court[] = [
   {
     id: "court-1",
@@ -8,7 +17,7 @@ let courts: Court[] = [
     courtType: "INDOOR",
     surface: "CushionX Pro",
     hasLighting: true,
-    hourlyRate: 45.0,
+    hourlyRate: 200000,
     status: "ACTIVE",
   },
   {
@@ -17,7 +26,7 @@ let courts: Court[] = [
     courtType: "INDOOR",
     surface: "Acrylic Pro",
     hasLighting: true,
-    hourlyRate: 45.0,
+    hourlyRate: 200000,
     status: "ACTIVE",
   },
   {
@@ -26,7 +35,7 @@ let courts: Court[] = [
     courtType: "INDOOR",
     surface: "CushionX Tiêu chuẩn",
     hasLighting: true,
-    hourlyRate: 40.0,
+    hourlyRate: 180000,
     status: "ACTIVE",
   },
   {
@@ -35,7 +44,7 @@ let courts: Court[] = [
     courtType: "OUTDOOR",
     surface: "Asphalt Phủ keo",
     hasLighting: true,
-    hourlyRate: 35.0,
+    hourlyRate: 150000,
     status: "ACTIVE",
   },
   {
@@ -44,7 +53,7 @@ let courts: Court[] = [
     courtType: "OUTDOOR",
     surface: "Asphalt Phủ keo",
     hasLighting: true,
-    hourlyRate: 35.0,
+    hourlyRate: 150000,
     status: "ACTIVE",
   },
   {
@@ -53,7 +62,7 @@ let courts: Court[] = [
     courtType: "OUTDOOR",
     surface: "Bê tông mịn",
     hasLighting: false,
-    hourlyRate: 25.0,
+    hourlyRate: 100000,
     status: "ACTIVE",
   },
 ];
@@ -65,13 +74,15 @@ let bookings: Booking[] = [
     courtId: "court-1",
     courtName: "Sân 1 (Trong nhà - Thi đấu)",
     playerName: "Nguyễn Lan Anh",
+    playerPhone: "0905123456",
     playerEmail: "lananh@example.com",
     date: "2026-11-04",
     timeSlot: "17:00",
     durationHours: 1.5,
     status: "CHECKED_IN",
     rental: "Thuê vợt Joola Perseus",
-    totalPrice: 77.5,
+    totalPrice: 430000, // 1.5h * 200k * 1.3 + 40k thuê vợt
+    paymentMethod: "VIETQR",
     createdAt: new Date().toISOString(),
   },
   {
@@ -80,13 +91,16 @@ let bookings: Booking[] = [
     courtId: "court-2",
     courtName: "Sân 2 (Trong nhà - Cao cấp)",
     playerName: "Trần Đức Minh",
-    playerEmail: "ducminh@example.com",
+    playerPhone: "0913456789",
     date: "2026-11-04",
     timeSlot: "18:00",
     durationHours: 1.5,
     status: "CONFIRMED",
     rental: "Không",
-    totalPrice: 67.5,
+    totalPrice: 390000, // 1.5h * 200k * 1.3
+    paymentMethod: "VIETQR",
+    recurringSeriesId: "rec-01",
+    recurringLabel: "Cố định hàng tuần (Buổi 1/4)",
     createdAt: new Date().toISOString(),
   },
   {
@@ -95,13 +109,14 @@ let bookings: Booking[] = [
     courtId: "court-4",
     courtName: "Sân 4 (Ngoài trời - Có đèn)",
     playerName: "Lê Hải Yến",
-    playerEmail: "haiyen@example.com",
+    playerPhone: "0988776655",
     date: "2026-11-04",
     timeSlot: "18:30",
     durationHours: 1.5,
     status: "PENDING",
-    rental: "Thuê máy bắn bóng",
-    totalPrice: 85.0,
+    rental: "Thuê vợt dùng thử Pro",
+    totalPrice: 332500, // 1.5h * 150k * 1.3 + 40k
+    paymentMethod: "CASH",
     createdAt: new Date().toISOString(),
   },
   {
@@ -110,13 +125,14 @@ let bookings: Booking[] = [
     courtId: "court-3",
     courtName: "Sân 3 (Trong nhà - Tiêu chuẩn)",
     playerName: "Phạm Hoàng Nam",
-    playerEmail: "hoangnam@example.com",
+    playerPhone: "0935246810",
     date: "2026-11-04",
     timeSlot: "19:00",
     durationHours: 1.0,
     status: "CONFIRMED",
     rental: "Thuê vợt Selkirk Power Air",
-    totalPrice: 55.0,
+    totalPrice: 274000, // 1h * 180k * 1.3 + 40k
+    paymentMethod: "VIETQR",
     createdAt: new Date().toISOString(),
   },
 ];
@@ -128,8 +144,8 @@ let products: Product[] = [
     name: "Joola Perseus 3S 16mm",
     brand: "Joola",
     category: "PADDLE",
-    costPrice: 155.0,
-    retailPrice: 249.99,
+    costPrice: 3600000,
+    retailPrice: 5500000,
     stockQuantity: 4,
     lowStockThreshold: 5,
     createdAt: new Date().toISOString(),
@@ -140,8 +156,8 @@ let products: Product[] = [
     name: "Selkirk Vanguard Power Air Invikta",
     brand: "Selkirk",
     category: "PADDLE",
-    costPrice: 140.0,
-    retailPrice: 229.99,
+    costPrice: 3300000,
+    retailPrice: 4900000,
     stockQuantity: 8,
     lowStockThreshold: 5,
     createdAt: new Date().toISOString(),
@@ -152,8 +168,8 @@ let products: Product[] = [
     name: "Bóng Pickleball Franklin X-40 (Hộp 3 quả)",
     brand: "Franklin",
     category: "BALLS",
-    costPrice: 5.5,
-    retailPrice: 12.99,
+    costPrice: 110000,
+    retailPrice: 220000,
     stockQuantity: 3,
     lowStockThreshold: 10,
     createdAt: new Date().toISOString(),
@@ -164,8 +180,8 @@ let products: Product[] = [
     name: "CRBN 1X Power Series 14mm",
     brand: "CRBN",
     category: "PADDLE",
-    costPrice: 135.0,
-    retailPrice: 219.99,
+    costPrice: 3100000,
+    retailPrice: 4600000,
     stockQuantity: 11,
     lowStockThreshold: 4,
     createdAt: new Date().toISOString(),
@@ -176,10 +192,34 @@ let products: Product[] = [
     name: "Quấn cán vợt Tourna Mega Tac (Hộp 30 cái)",
     brand: "Tourna",
     category: "ACCESSORY",
-    costPrice: 18.0,
-    retailPrice: 34.99,
+    costPrice: 350000,
+    retailPrice: 680000,
     stockQuantity: 15,
     lowStockThreshold: 5,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "p-6",
+    sku: "BEV-REV-500-06",
+    name: "Nước bù khoáng Revive Chanh Muối (500ml)",
+    brand: "Suntory",
+    category: "BEVERAGE_SNACK",
+    costPrice: 8000,
+    retailPrice: 15000,
+    stockQuantity: 48,
+    lowStockThreshold: 12,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "p-7",
+    sku: "BEV-AQU-500-07",
+    name: "Nước suối Aquafina (500ml)",
+    brand: "Aquafina",
+    category: "BEVERAGE_SNACK",
+    costPrice: 5000,
+    retailPrice: 10000,
+    stockQuantity: 60,
+    lowStockThreshold: 15,
     createdAt: new Date().toISOString(),
   },
 ];
@@ -199,58 +239,93 @@ let shopOrders: ShopOrder[] = [
     id: "ord-1",
     receiptNumber: "ORD-4820",
     customerName: "Nguyễn Lan Anh",
-    customerEmail: "lananh@example.com",
+    customerPhone: "0905123456",
     items: [
       {
         productId: "p-3",
         sku: "BAL-FRA-X40-03",
         productName: "Bóng Pickleball Franklin X-40 (Hộp 3 quả)",
-        unitPrice: 12.99,
+        unitPrice: 220000,
         quantity: 2,
-        lineTotal: 25.98,
+        lineTotal: 440000,
       },
     ],
-    totalAmount: 25.98,
+    totalAmount: 440000,
+    paymentMethod: "VIETQR",
     status: "PAID",
     createdAt: new Date().toISOString(),
   },
 ];
 
-// Database CRUD Services
 export const db = {
   // Courts
   getCourts: () => [...courts],
   getCourtById: (id: string) => courts.find((c) => c.id === id),
 
-  // Bookings
+  // Bookings (single or recurring weekly series)
   getBookings: () => [...bookings],
   createBooking: (payload: {
     courtId: string;
     playerName: string;
-    playerEmail: string;
+    playerPhone: string;
+    playerEmail?: string;
     bookingDate: string;
     timeSlot: string;
     durationHours: number;
     includePaddleRental: boolean;
+    paymentMethod?: PaymentMethod;
+    repeatWeeks?: number;
   }) => {
+    const createdList = db.createRecurringBookings(payload);
+    return createdList[0];
+  },
+  createRecurringBookings: (payload: {
+    courtId: string;
+    playerName: string;
+    playerPhone: string;
+    playerEmail?: string;
+    bookingDate: string;
+    timeSlot: string;
+    durationHours: number;
+    includePaddleRental: boolean;
+    paymentMethod?: PaymentMethod;
+    repeatWeeks?: number;
+  }): Booking[] => {
     const court = courts.find((c) => c.id === payload.courtId) || courts[0];
-    const newBooking: Booking = {
-      id: `b-${Date.now()}`,
+    const weeks = Math.max(1, Math.min(12, payload.repeatWeeks || 1));
+    const dates = generateRecurringDates(payload.bookingDate, weeks);
+    const pricing = calculateBookingPrice(
+      court.hourlyRate,
+      payload.timeSlot,
+      payload.durationHours,
+      payload.includePaddleRental
+    );
+    const seriesId = weeks > 1 ? `rec-${Date.now()}` : undefined;
+    const method: PaymentMethod = payload.paymentMethod || "VIETQR";
+
+    const createdList: Booking[] = dates.map((dateStr, idx) => ({
+      id: `b-${Date.now()}-${idx}`,
       checkinCode: `PK-${Math.floor(1000 + Math.random() * 9000)}`,
       courtId: court.id,
       courtName: court.name,
       playerName: payload.playerName,
-      playerEmail: payload.playerEmail,
-      date: payload.bookingDate,
+      playerPhone: payload.playerPhone,
+      playerEmail: payload.playerEmail || undefined,
+      date: dateStr,
       timeSlot: payload.timeSlot,
       durationHours: payload.durationHours,
       status: "CONFIRMED",
       rental: payload.includePaddleRental ? "Vợt dùng thử Pro" : "Không",
-      totalPrice: payload.durationHours * court.hourlyRate + (payload.includePaddleRental ? 10 : 0),
+      totalPrice: pricing.totalPrice,
+      paymentMethod: method,
+      recurringSeriesId: seriesId,
+      recurringLabel: weeks > 1 ? `Cố định hàng tuần (Buổi ${idx + 1}/${weeks})` : undefined,
       createdAt: new Date().toISOString(),
-    };
-    bookings.unshift(newBooking);
-    return newBooking;
+    }));
+
+    // Prepend newest bookings
+    bookings = [...createdList, ...bookings];
+    return createdList;
   },
   deleteBooking: (id: string) => {
     const initialLen = bookings.length;
@@ -285,10 +360,11 @@ export const db = {
   getOrders: () => [...shopOrders],
   createShopOrder: (payload: {
     customerName: string;
-    customerEmail: string;
+    customerPhone: string;
+    customerEmail?: string;
+    paymentMethod?: PaymentMethod;
     items: { productId: string; quantity: number }[];
   }): { success: true; order: ShopOrder } | { success: false; error: string } => {
-    // 1. Validate availability for every requested item before mutating stock
     const resolvedItems: ShopOrderItem[] = [];
     for (const line of payload.items) {
       const product = products.find((p) => p.id === line.productId);
@@ -307,27 +383,28 @@ export const db = {
         productName: product.name,
         unitPrice: product.retailPrice,
         quantity: line.quantity,
-        lineTotal: Number((product.retailPrice * line.quantity).toFixed(2)),
+        lineTotal: Math.round(product.retailPrice * line.quantity),
       });
     }
 
-    // 2. Deduct stock
     for (const line of payload.items) {
       const product = products.find((p) => p.id === line.productId)!;
       product.stockQuantity -= line.quantity;
     }
 
-    const totalAmount = Number(
-      resolvedItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2)
+    const totalAmount = Math.round(
+      resolvedItems.reduce((sum, item) => sum + item.lineTotal, 0)
     );
 
     const newOrder: ShopOrder = {
       id: `ord-${Date.now()}`,
       receiptNumber: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
       customerName: payload.customerName,
-      customerEmail: payload.customerEmail,
+      customerPhone: payload.customerPhone,
+      customerEmail: payload.customerEmail || undefined,
       items: resolvedItems,
       totalAmount,
+      paymentMethod: payload.paymentMethod || "VIETQR",
       status: "PAID",
       createdAt: new Date().toISOString(),
     };
@@ -336,11 +413,11 @@ export const db = {
     return { success: true, order: newOrder };
   },
 
-  // Analytics Aggregation
+  // Analytics Aggregation (VNĐ)
   getAnalytics: (): AnalyticsSummary => {
     return {
       kpis: {
-        totalRevenueToday: 3420.0,
+        totalRevenueToday: 85500000,
         revenueChangePct: 14.8,
         averageOccupancyPct: 86.5,
         occupancyChangePct: 6.2,
@@ -349,13 +426,13 @@ export const db = {
         openIssuesCount: 2,
       },
       revenueHistory: [
-        { date: "29/10", courtRevenue: 1850, shopRevenue: 820, total: 2670 },
-        { date: "30/10", courtRevenue: 1950, shopRevenue: 1100, total: 3050 },
-        { date: "31/10", courtRevenue: 2200, shopRevenue: 950, total: 3150 },
-        { date: "01/11", courtRevenue: 2450, shopRevenue: 1400, total: 3850 },
-        { date: "02/11", courtRevenue: 2600, shopRevenue: 1650, total: 4250 },
-        { date: "03/11", courtRevenue: 2100, shopRevenue: 1200, total: 3300 },
-        { date: "04/11", courtRevenue: 2100, shopRevenue: 1320, total: 3420 },
+        { date: "29/10", courtRevenue: 46200000, shopRevenue: 20500000, total: 66700000 },
+        { date: "30/10", courtRevenue: 48750000, shopRevenue: 27500000, total: 76250000 },
+        { date: "31/10", courtRevenue: 55000000, shopRevenue: 23750000, total: 78750000 },
+        { date: "01/11", courtRevenue: 61250000, shopRevenue: 35000000, total: 96250000 },
+        { date: "02/11", courtRevenue: 65000000, shopRevenue: 41250000, total: 106250000 },
+        { date: "03/11", courtRevenue: 52500000, shopRevenue: 30000000, total: 82500000 },
+        { date: "04/11", courtRevenue: 52500000, shopRevenue: 33000000, total: 85500000 },
       ],
       courtOccupancy: [
         { courtName: "Sân 1 (Trong nhà)", occupancyRate: 94, bookedHours: 11.5, totalHours: 12 },
@@ -366,11 +443,11 @@ export const db = {
         { courtName: "Sân 6 (Tập luyện)", occupancyRate: 50, bookedHours: 6.0, totalHours: 12 },
       ],
       categorySales: [
-        { category: "Vợt Pickleball", salesAmount: 4850, unitCount: 24 },
-        { category: "Bóng thi đấu", salesAmount: 1240, unitCount: 110 },
-        { category: "Trang phục & Giày", salesAmount: 1820, unitCount: 32 },
-        { category: "Phụ kiện & Quấn cán", salesAmount: 760, unitCount: 45 },
-        { category: "Đồ uống", salesAmount: 490, unitCount: 120 },
+        { category: "Vợt Pickleball", salesAmount: 121250000, unitCount: 24 },
+        { category: "Bóng thi đấu", salesAmount: 31000000, unitCount: 110 },
+        { category: "Trang phục & Giày", salesAmount: 45500000, unitCount: 32 },
+        { category: "Phụ kiện & Quấn cán", salesAmount: 19000000, unitCount: 45 },
+        { category: "Đồ uống", salesAmount: 12250000, unitCount: 320 },
       ],
     };
   },
