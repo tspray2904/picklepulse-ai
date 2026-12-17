@@ -42,23 +42,23 @@ export function BusinessCharts({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <span>Revenue Trend: Court Bookings vs. Pro Shop</span>
+              <span>Xu hướng doanh thu: Đặt sân & Cửa hàng Pro Shop</span>
               <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
-                Live 7-Day Stream
+                7 ngày gần nhất
               </span>
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Daily comparative breakdown of court reservation fees and retail merchandise volume.
+              So sánh doanh thu hằng ngày giữa đặt sân theo giờ và bán lẻ dụng cụ tại Pro Shop.
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs font-semibold">
             <div className="flex items-center gap-1.5 text-emerald-400">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              <span>Court Bookings</span>
+              <span>Đặt sân</span>
             </div>
             <div className="flex items-center gap-1.5 text-cyan-400">
               <span className="h-2.5 w-2.5 rounded-full bg-cyan-500" />
-              <span>Pro Shop Gear</span>
+              <span>Cửa hàng Pro Shop</span>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function BusinessCharts({
               <Area
                 type="monotone"
                 dataKey="courtRevenue"
-                name="Court Bookings"
+                name="Đặt sân"
                 stroke="#10b981"
                 strokeWidth={2}
                 fillOpacity={1}
@@ -106,7 +106,7 @@ export function BusinessCharts({
               <Area
                 type="monotone"
                 dataKey="shopRevenue"
-                name="Pro Shop Gear"
+                name="Cửa hàng Pro Shop"
                 stroke="#06b6d4"
                 strokeWidth={2}
                 fillOpacity={1}
@@ -124,10 +124,10 @@ export function BusinessCharts({
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5 shadow-xl backdrop-blur-sm">
           <div className="mb-4">
             <h3 className="text-sm font-bold text-white tracking-tight">
-              Court Utilization Rate (%)
+              Tỷ lệ lấp đầy từng sân (%)
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Target benchmark: 80% occupancy across peak operating slots.
+              Mục tiêu vận hành: đạt trên 80% công suất trong các khung giờ cao điểm.
             </p>
           </div>
 
@@ -159,8 +159,8 @@ export function BusinessCharts({
                     color: "#fff",
                   }}
                   formatter={(val: any, name: any, item: any) => [
-                    `${val}% (${item.payload.bookedHours} of ${item.payload.totalHours} hrs)`,
-                    "Utilization",
+                    `${val}% (${item.payload.bookedHours}/${item.payload.totalHours} giờ)`,
+                    "Công suất",
                   ]}
                 />
                 <Bar dataKey="occupancyRate" radius={[6, 6, 0, 0]}>
@@ -180,10 +180,10 @@ export function BusinessCharts({
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5 shadow-xl backdrop-blur-sm">
           <div className="mb-4">
             <h3 className="text-sm font-bold text-white tracking-tight">
-              Pro Shop Sales Distribution
+              Cơ cấu doanh số Pro Shop
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Gross sales revenue across product categories this month.
+              Phân bổ tổng doanh thu bán hàng theo từng nhóm sản phẩm trong tháng.
             </p>
           </div>
 
@@ -215,7 +215,7 @@ export function BusinessCharts({
                     fontSize: "12px",
                     color: "#fff",
                   }}
-                  formatter={(val) => [formatCurrency(Number(val) || 0), "Total Sales"]}
+                  formatter={(val) => [formatCurrency(Number(val) || 0), "Doanh số"]}
                 />
                 <Legend
                   verticalAlign="bottom"

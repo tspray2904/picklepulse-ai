@@ -84,7 +84,7 @@ export async function executeTool(
 ): Promise<{ success: boolean; result?: any; requiresConfirmation?: boolean; confirmationDetails?: any }> {
   const tool = AI_TOOLS.find((t) => t.name === toolName);
   if (!tool) {
-    return { success: false, result: `Unknown tool: ${toolName}` };
+    return { success: false, result: `Không tìm thấy công cụ: ${toolName}` };
   }
 
   // ENFORCE CRUCIAL RULE: Destructive actions require human approval
@@ -95,7 +95,7 @@ export async function executeTool(
       confirmationDetails: {
         toolName,
         parameters,
-        warning: `⚠️ Destructive Action: This operation modifies database records or financial balances. Human confirmation required.`,
+        warning: `⚠️ Thao tác nhạy cảm: Tác vụ này sẽ thay đổi dữ liệu hệ thống hoặc số dư tài chính. Cần người dùng phê duyệt thủ công.`,
       },
     };
   }
@@ -129,7 +129,7 @@ export async function executeTool(
       return {
         success: true,
         result: {
-          title: `Executive Performance Report (${parameters.timeframe})`,
+          title: `Báo cáo hiệu suất vận hành (${parameters.timeframe})`,
           totalRevenue: a.kpis.totalRevenueToday,
           occupancy: `${a.kpis.averageOccupancyPct}%`,
           activePlayers: a.kpis.activePlayersCount,
@@ -145,7 +145,7 @@ export async function executeTool(
       }
       return {
         success: true,
-        result: `Restock completed for SKU ${parameters.sku}: Added ${parameters.quantity} units. Total batch cost: $${parameters.wholesaleCost}. Logged to audit_logs.`,
+        result: `Đã nhập bổ sung tồn kho cho SKU ${parameters.sku}: Thêm ${parameters.quantity} sản phẩm. Tổng giá vốn lô hàng: $${parameters.wholesaleCost}. Đã ghi nhật ký hệ thống.`,
       };
     }
     case "cancel_or_reschedule_court": {

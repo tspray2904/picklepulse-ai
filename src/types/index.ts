@@ -107,11 +107,11 @@ export interface ShopOrder {
 
 // Zod Validation Schemas
 export const createBookingSchema = z.object({
-  courtId: z.string().min(1, "Court is required"),
-  playerName: z.string().min(2, "Player name is required"),
-  playerEmail: z.string().email("Valid email is required"),
-  bookingDate: z.string().min(1, "Date is required"),
-  timeSlot: z.string().min(1, "Time slot is required"),
+  courtId: z.string().min(1, "Vui lòng chọn sân"),
+  playerName: z.string().min(2, "Vui lòng nhập họ tên người chơi"),
+  playerEmail: z.string().email("Địa chỉ email không hợp lệ"),
+  bookingDate: z.string().min(1, "Vui lòng chọn ngày đặt"),
+  timeSlot: z.string().min(1, "Vui lòng chọn khung giờ"),
   durationHours: z.number().min(1).max(3),
   includePaddleRental: z.boolean(),
 });
@@ -135,8 +135,8 @@ export const createProductSchema = z.object({
 });
 
 export const createOrderSchema = z.object({
-  customerName: z.string().min(2, "Customer name is required"),
-  customerEmail: z.string().email("Valid email is required"),
+  customerName: z.string().min(2, "Vui lòng nhập tên khách hàng"),
+  customerEmail: z.string().email("Địa chỉ email không hợp lệ"),
   items: z
     .array(
       z.object({
@@ -144,5 +144,5 @@ export const createOrderSchema = z.object({
         quantity: z.number().int().min(1).max(50),
       })
     )
-    .min(1, "Cart cannot be empty"),
+    .min(1, "Giỏ hàng không được để trống"),
 });

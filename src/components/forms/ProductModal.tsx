@@ -9,9 +9,9 @@ import { PlusCircle, Sparkles, RefreshCw } from "lucide-react";
 
 const productSchema = z
   .object({
-    name: z.string().min(2, "Product name must be at least 2 characters"),
-    sku: z.string().min(3, "SKU must be at least 3 characters (e.g. PAD-SLK-01)"),
-    brand: z.string().min(2, "Brand is required"),
+    name: z.string().min(2, "Tên sản phẩm phải có ít nhất 2 ký tự"),
+    sku: z.string().min(3, "Mã SKU phải có ít nhất 3 ký tự (VD: PAD-SLK-01)"),
+    brand: z.string().min(2, "Vui lòng nhập thương hiệu"),
     category: z.enum([
       "PADDLE",
       "BALLS",
@@ -20,13 +20,13 @@ const productSchema = z
       "ACCESSORY",
       "BEVERAGE_SNACK",
     ]),
-    costPrice: z.number().positive("Cost price must be greater than 0"),
-    retailPrice: z.number().positive("Retail price must be greater than 0"),
-    stockQuantity: z.number().int().min(0, "Stock cannot be negative"),
-    lowStockThreshold: z.number().int().min(1, "Threshold must be at least 1"),
+    costPrice: z.number().positive("Giá vốn phải lớn hơn 0"),
+    retailPrice: z.number().positive("Giá bán lẻ phải lớn hơn 0"),
+    stockQuantity: z.number().int().min(0, "Số lượng tồn kho không thể âm"),
+    lowStockThreshold: z.number().int().min(1, "Ngưỡng cảnh báo tối thiểu là 1"),
   })
   .refine((data) => data.retailPrice >= data.costPrice, {
-    message: "Retail price must be greater than or equal to wholesale cost",
+    message: "Giá bán lẻ phải lớn hơn hoặc bằng giá vốn nhập hàng",
     path: ["retailPrice"],
   });
 
@@ -114,8 +114,8 @@ export function ProductModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={initialData ? "Edit Pro Shop Product" : "Add New Inventory Item"}
-      description="Register new paddles, pickleballs, apparel, or grip tape."
+      title={initialData ? "Chỉnh sửa sản phẩm Pro Shop" : "Thêm sản phẩm mới vào kho"}
+      description="Thêm mới vợt Pickleball, bóng thi đấu, trang phục hoặc phụ kiện."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Step 16: Smart Inline AI Autocomplete Button */}
@@ -123,7 +123,7 @@ export function ProductModal({
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-emerald-400" />
             <span className="text-[11px] font-semibold text-emerald-300">
-              Need specs & pricing? Let AI auto-populate
+              Cần gợi ý thông số & giá bán? Dùng AI điền nhanh
             </span>
           </div>
           <button
@@ -137,7 +137,7 @@ export function ProductModal({
             ) : (
               <Sparkles className="h-3 w-3" />
             )}
-            <span>AI Autocomplete</span>
+            <span>AI Gợi ý điền nhanh</span>
           </button>
         </div>
 
@@ -145,12 +145,12 @@ export function ProductModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Product Name
+              Tên sản phẩm
             </label>
             <input
               type="text"
               {...register("name")}
-              placeholder="e.g. Perseus 3S 16mm"
+              placeholder="VD: Perseus 3S 16mm"
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             {errors.name && (
@@ -160,12 +160,12 @@ export function ProductModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              SKU Code
+              Mã SKU
             </label>
             <input
               type="text"
               {...register("sku")}
-              placeholder="e.g. PAD-JLA-01"
+              placeholder="VD: PAD-JLA-01"
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             {errors.sku && (
@@ -178,12 +178,12 @@ export function ProductModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Brand / Manufacturer
+              Thương hiệu / Nhà sản xuất
             </label>
             <input
               type="text"
               {...register("brand")}
-              placeholder="e.g. Joola, Selkirk, Franklin"
+              placeholder="VD: Joola, Selkirk, Franklin"
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             {errors.brand && (
@@ -193,18 +193,18 @@ export function ProductModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Category
+              Danh mục
             </label>
             <select
               {...register("category")}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             >
-              <option value="PADDLE">Paddles</option>
-              <option value="BALLS">Pickleballs</option>
-              <option value="APPAREL">Apparel</option>
-              <option value="FOOTWEAR">Court Footwear</option>
-              <option value="ACCESSORY">Accessories & Grips</option>
-              <option value="BEVERAGE_SNACK">Drinks & Snacks</option>
+              <option value="PADDLE">Vợt Pickleball</option>
+              <option value="BALLS">Bóng thi đấu</option>
+              <option value="APPAREL">Trang phục</option>
+              <option value="FOOTWEAR">Giày chuyên dụng</option>
+              <option value="ACCESSORY">Phụ kiện & Quấn cán</option>
+              <option value="BEVERAGE_SNACK">Đồ uống & Ăn nhẹ</option>
             </select>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function ProductModal({
         {aiDescription && (
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
-              AI Generated Catalog Description
+              Mô tả sản phẩm do AI đề xuất
             </span>
             <p className="text-[11px] text-zinc-300 leading-relaxed">{aiDescription}</p>
           </div>
@@ -223,7 +223,7 @@ export function ProductModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Wholesale Cost ($)
+              Giá vốn nhập hàng ($)
             </label>
             <input
               type="number"
@@ -240,7 +240,7 @@ export function ProductModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Retail Price ($)
+              Giá bán lẻ ($)
             </label>
             <input
               type="number"
@@ -260,7 +260,7 @@ export function ProductModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Initial Stock Units
+              Số lượng nhập ban đầu
             </label>
             <input
               type="number"
@@ -276,7 +276,7 @@ export function ProductModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Low-Stock Alert Level
+              Ngưỡng cảnh báo sắp hết
             </label>
             <input
               type="number"
@@ -293,7 +293,7 @@ export function ProductModal({
 
         {/* Margin Preview */}
         <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
-          <span className="text-xs text-zinc-400">Calculated Gross Margin:</span>
+          <span className="text-xs text-zinc-400">Biên lợi nhuận gộp dự kiến:</span>
           <span className="text-xs font-bold text-emerald-400">{marginPercent}%</span>
         </div>
 
@@ -304,7 +304,7 @@ export function ProductModal({
             onClick={onClose}
             className="rounded-xl px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
           >
-            Cancel
+            Hủy
           </button>
           <button
             type="submit"
@@ -312,7 +312,7 @@ export function ProductModal({
             className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
           >
             <PlusCircle className="h-4 w-4" />
-            <span>Save Product to Inventory</span>
+            <span>Lưu sản phẩm vào kho</span>
           </button>
         </div>
       </form>

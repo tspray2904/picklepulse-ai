@@ -28,10 +28,10 @@ export function Sidebar() {
     {
       id: "dashboard",
       label: {
-        ADMIN: "Owner Overview",
-        MANAGER: "Club Operations",
-        STAFF: "Shift Overview",
-        CUSTOMER: "Overview",
+        ADMIN: "Tổng quan chủ sân",
+        MANAGER: "Vận hành CLB",
+        STAFF: "Tổng quan ca trực",
+        CUSTOMER: "Tổng quan",
       },
       icon: LayoutDashboard,
       allowedRoles: ["ADMIN", "MANAGER"],
@@ -39,10 +39,10 @@ export function Sidebar() {
     {
       id: "courts",
       label: {
-        ADMIN: "Courts & Slots",
-        MANAGER: "Courts & Slots",
-        STAFF: "Court Check-in",
-        CUSTOMER: "Book a Court",
+        ADMIN: "Lịch sân",
+        MANAGER: "Lịch sân",
+        STAFF: "Lịch sân & Nhận sân",
+        CUSTOMER: "Đặt sân",
       },
       icon: CalendarCheck,
       allowedRoles: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"],
@@ -50,10 +50,10 @@ export function Sidebar() {
     {
       id: "shop",
       label: {
-        ADMIN: "Pro Shop",
-        MANAGER: "Pro Shop",
-        STAFF: "Pro Shop POS",
-        CUSTOMER: "Pro Shop",
+        ADMIN: "Cửa hàng dụng cụ",
+        MANAGER: "Cửa hàng dụng cụ",
+        STAFF: "Bán hàng tại quầy",
+        CUSTOMER: "Cửa hàng dụng cụ",
       },
       icon: ShoppingCart,
       allowedRoles: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"],
@@ -61,10 +61,10 @@ export function Sidebar() {
     {
       id: "inventory",
       label: {
-        ADMIN: "Inventory & Margin",
-        MANAGER: "Pro Shop Inventory",
-        STAFF: "Stock Check",
-        CUSTOMER: "Inventory",
+        ADMIN: "Kho & Biên lợi nhuận",
+        MANAGER: "Kho dụng cụ",
+        STAFF: "Kiểm tra tồn kho",
+        CUSTOMER: "Kho hàng",
       },
       icon: ShoppingBag,
       allowedRoles: ["ADMIN", "MANAGER", "STAFF"],
@@ -72,10 +72,10 @@ export function Sidebar() {
     {
       id: "financials",
       label: {
-        ADMIN: "Financial Analytics",
-        MANAGER: "Financials",
-        STAFF: "Financials",
-        CUSTOMER: "Financials",
+        ADMIN: "Phân tích tài chính",
+        MANAGER: "Tài chính",
+        STAFF: "Tài chính",
+        CUSTOMER: "Tài chính",
       },
       icon: ReceiptText,
       allowedRoles: ["ADMIN"],
@@ -83,15 +83,22 @@ export function Sidebar() {
     {
       id: "copilot",
       label: {
-        ADMIN: "AI Copilot",
-        MANAGER: "AI Copilot",
-        STAFF: "AI Assistant",
-        CUSTOMER: "AI Assistant",
+        ADMIN: "Trợ lý AI",
+        MANAGER: "Trợ lý AI",
+        STAFF: "Trợ lý AI",
+        CUSTOMER: "Trợ lý AI",
       },
       icon: Sparkles,
       allowedRoles: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"],
     },
   ];
+
+  const ROLE_LABELS: Record<Role, string> = {
+    ADMIN: "Chủ câu lạc bộ",
+    MANAGER: "Quản lý vận hành",
+    STAFF: "Nhân viên lễ tân",
+    CUSTOMER: "Khách hàng",
+  };
 
   const filteredItems = navItems.filter((item) =>
     item.allowedRoles.includes(activeRole)
@@ -116,7 +123,7 @@ export function Sidebar() {
                 PicklePulse<span className="text-emerald-400">.ai</span>
               </span>
               <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
-                Court & Pro Shop
+                Quản lý sân & Dụng cụ
               </span>
             </div>
           )}
@@ -158,13 +165,13 @@ export function Sidebar() {
       <div className="border-t border-zinc-800/80 p-3 space-y-2">
         {!sidebarCollapsed && (
           <div className="rounded-lg bg-zinc-900/70 px-3 py-2 border border-zinc-800 text-xs text-zinc-400">
-            Active Role: <strong className="text-white">{activeRole}</strong>
+            Vai trò: <strong className="text-white">{ROLE_LABELS[activeRole]}</strong>
           </div>
         )}
 
         <button
           onClick={toggleSidebar}
-          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
           className="flex w-full items-center justify-center gap-2 rounded-xl p-2 text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 transition-colors"
         >
           {sidebarCollapsed ? (
@@ -172,7 +179,7 @@ export function Sidebar() {
           ) : (
             <>
               <ChevronLeft className="h-4 w-4" />
-              <span>Collapse</span>
+              <span>Thu gọn</span>
             </>
           )}
         </button>

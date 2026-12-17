@@ -48,6 +48,13 @@ export function InteractiveCourtMap({
     });
   }, [intervalMinutes, dayPeriod]);
 
+  const periodRangeLabel: Record<DayPeriod, string> = {
+    ALL: "06:00 – 22:00",
+    MORNING: "06:00 – 12:00",
+    AFTERNOON: "12:00 – 17:00",
+    EVENING: "17:00 – 22:00",
+  };
+
   const slotWindowHours = intervalMinutes / 60;
 
   return (
@@ -58,14 +65,14 @@ export function InteractiveCourtMap({
           <div className="flex flex-wrap items-center gap-2">
             <MapPin className="h-4 w-4 text-emerald-400" />
             <h2 className="text-base font-bold text-white">
-              Live Court Availability Schedule
+              Lịch sân trống trực tuyến
             </h2>
             <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              6:00 AM – 10:00 PM ({visibleSlots.length} slots)
+              {periodRangeLabel[dayPeriod]} ({visibleSlots.length} khung giờ)
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-1">
-            Click any open slot across all 6 courts to reserve immediately. Multi-hour bookings block overlapping slots automatically.
+            Nhấn vào ô trống bất kỳ trên 6 sân để đặt lịch ngay. Lịch đặt nhiều giờ sẽ tự động khóa các khung giờ giao nhau.
           </p>
         </div>
 
@@ -91,7 +98,7 @@ export function InteractiveCourtMap({
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              30 min
+              30 phút
             </button>
             <button
               type="button"
@@ -102,7 +109,7 @@ export function InteractiveCourtMap({
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Hourly
+              Theo giờ
             </button>
           </div>
         </div>
@@ -113,10 +120,10 @@ export function InteractiveCourtMap({
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: "ALL", label: "All Day (6 AM – 10 PM)" },
-              { id: "MORNING", label: "Morning (6 AM – 12 PM)" },
-              { id: "AFTERNOON", label: "Afternoon (12 PM – 5 PM)" },
-              { id: "EVENING", label: "Evening (5 PM – 10 PM)" },
+              { id: "ALL", label: "Cả ngày (06:00 – 22:00)" },
+              { id: "MORNING", label: "Buổi sáng (06:00 – 12:00)" },
+              { id: "AFTERNOON", label: "Buổi chiều (12:00 – 17:00)" },
+              { id: "EVENING", label: "Buổi tối (17:00 – 22:00)" },
             ] as { id: DayPeriod; label: string }[]
           ).map((p) => (
             <button
@@ -137,15 +144,15 @@ export function InteractiveCourtMap({
         <div className="flex items-center gap-3 text-[11px] text-zinc-400">
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 inline-block" />
-            Open (Click to book)
+            Trống (Nhấn để đặt)
           </span>
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400 inline-block" />
-            Booked / In Play
+            Đã đặt / Đang chơi
           </span>
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400 inline-block" />
-            Pending
+            Chờ xác nhận
           </span>
         </div>
       </div>
@@ -156,7 +163,7 @@ export function InteractiveCourtMap({
           <thead>
             <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300">
               <th className="p-3 font-semibold sticky left-0 z-20 bg-zinc-900 border-r border-zinc-800 min-w-[175px]">
-                Court / Surface
+                Sân / Loại sân
               </th>
               {visibleSlots.map((slot) => (
                 <th
@@ -202,8 +209,8 @@ export function InteractiveCourtMap({
                       <div
                         title={
                           viewerRole === "CUSTOMER"
-                            ? `Reserved (${booking.durationHours}h)`
-                            : `${booking.playerName} • ${booking.timeSlot} (${booking.durationHours}h) • ${booking.checkinCode}`
+                            ? `Đã đặt (${booking.durationHours} giờ)`
+                            : `${booking.playerName} • ${booking.timeSlot} (${booking.durationHours} giờ) • ${booking.checkinCode}`
                         }
                         className={`w-full py-2 px-2.5 rounded-lg border text-[11px] font-medium flex items-center justify-between gap-1.5 truncate ${
                           booking.status === "PENDING"
@@ -212,10 +219,10 @@ export function InteractiveCourtMap({
                         }`}
                       >
                         <span className="truncate font-semibold">
-                          {viewerRole === "CUSTOMER" ? "Reserved" : booking.playerName}
+                          {viewerRole === "CUSTOMER" ? "Đã đặt" : booking.playerName}
                         </span>
                         <span className="text-[10px] font-mono opacity-80 shrink-0">
-                          {booking.durationHours}h
+                          {booking.durationHours} giờ
                         </span>
                       </div>
                     </td>
@@ -224,7 +231,7 @@ export function InteractiveCourtMap({
                 } else if (court.status !== "ACTIVE") {
                   rowCells.push(
                     <td key={slot.value} className="p-1.5 text-center">
-                      <span className="text-zinc-600 text-[10px]">Closed</span>
+                      <span className="text-zinc-600 text-[10px]">Đóng cửa</span>
                     </td>
                   );
                   i++;
@@ -239,7 +246,7 @@ export function InteractiveCourtMap({
                         className="w-full py-2 px-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/25 hover:border-emerald-400 text-emerald-300 font-semibold transition-all flex items-center justify-center gap-1 whitespace-nowrap"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                        <span>Book</span>
+                        <span>Đặt sân</span>
                       </button>
                     </td>
                   );
@@ -252,7 +259,7 @@ export function InteractiveCourtMap({
                   <td className="p-3 sticky left-0 z-10 bg-zinc-950 border-r border-zinc-800">
                     <div className="font-bold text-white">{court.name.split(" (")[0]}</div>
                     <div className="text-[10px] text-zinc-400">
-                      {court.courtType} • {formatCurrency(court.hourlyRate)}/hr
+                      {court.courtType === "INDOOR" ? "TRONG NHÀ" : "NGOÀI TRỜI"} • {formatCurrency(court.hourlyRate)}/giờ
                     </div>
                   </td>
                   {rowCells}

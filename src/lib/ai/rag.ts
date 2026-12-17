@@ -11,65 +11,80 @@ export interface KnowledgeDocument {
 let knowledgeBase: KnowledgeDocument[] = [
   {
     id: "kb-1",
-    title: "Club Rainout & Inclement Weather Policy",
+    title: "Quy định #4: Chính sách hoàn tiền & đổi lịch khi trời mưa",
     category: "POLICY",
-    content: `POLICY #4: RAINOUT & WEATHER CANCELLATIONS.
-Outdoor courts (Courts 4, 5, and 6) are subject to weather cancellations.
-1. If rain occurs or is forecasted with >75% probability within 2 hours of a scheduled slot, players may cancel without penalty.
-2. Players receive 100% instant club credit balance, which can be applied to future bookings or pro shop purchases.
-3. If an indoor court (Courts 1, 2, or 3) is vacant, staff will offer a free direct reschedule to the indoor court before issuing credits.`,
+    content: `QUY ĐỊNH #4: HỦY SÂN & HOÀN TÍN DỤNG DO THỜI TIẾT XẤU.
+Các sân ngoài trời (Sân 4, Sân 5 và Sân 6) áp dụng chính sách bảo vệ thời tiết như sau:
+1. Nếu trời mưa hoặc dự báo xác suất mưa >75% trong vòng 2 giờ trước khung giờ đặt, người chơi được quyền hủy sân miễn phí.
+2. Khách hàng nhận lại 100% số dư tín dụng CLB ngay lập tức để đặt lịch khác hoặc mua hàng tại Pro Shop.
+3. Nếu còn sân trong nhà trống (Sân 1, 2 hoặc 3), lễ tân sẽ ưu tiên hỗ trợ chuyển sang sân trong nhà miễn phí.`,
     metadata: { ruleId: "POL-04", effectiveDate: "2026-01-01" },
-    keywords: ["rain", "weather", "outdoor", "refund", "credit", "cancel", "shower", "storm"],
+    keywords: [
+      "mưa", "thời tiết", "ngoài trời", "hoàn tiền", "tín dụng", "hủy", "đổi lịch",
+      "rain", "weather", "outdoor", "refund", "credit", "cancel", "shower", "storm",
+    ],
   },
   {
     id: "kb-2",
-    title: "Demo Paddle Rental Program & Purchase Credit",
+    title: "Quy định #9: Chương trình thuê vợt dùng thử (Demo) & Khấu trừ khi mua",
     category: "POLICY",
-    content: `POLICY #9: DEMO PADDLE RENTAL PROGRAM.
-1. Players can rent up to 2 high-performance demo paddles per session for a flat fee of $10.00.
-2. 100% of the demo rental fee ($10.00) is credited back toward the purchase of any new paddle from the Pro Shop if bought within 14 calendar days.
-3. Any rental paddle returned cracked, broken, or missing the edge guard is subject to a $50.00 damage fee unless covered by Club Member Protection.`,
+    content: `QUY ĐỊNH #9: CHƯƠNG TRÌNH THUÊ VỢT DÙNG THỬ (DEMO).
+1. Người chơi được thuê tối đa 2 cây vợt dùng thử cao cấp mỗi lượt với mức phí cố định $10.00.
+2. 100% phí thuê vợt ($10.00) được khấu trừ trực tiếp khi mua bất kỳ vợt mới nào tại Pro Shop trong vòng 14 ngày.
+3. Vợt thuê trả về bị nứt, gãy hoặc mất viền bảo vệ sẽ chịu phí bồi thường $50.00 nếu chưa tham gia gói bảo vệ hội viên.`,
     metadata: { ruleId: "POL-09", creditDays: 14 },
-    keywords: ["demo", "paddle", "rental", "fee", "10", "credit", "purchase", "damage", "selkirk", "joola"],
+    keywords: [
+      "thuê", "vợt", "dùng thử", "khấu trừ", "mua vợt", "10", "tín dụng", "bồi thường",
+      "demo", "paddle", "rental", "fee", "credit", "purchase", "damage", "selkirk", "joola",
+    ],
   },
   {
     id: "kb-3",
-    title: "Joola Perseus 3S 16mm Paddle Specifications",
+    title: "Thông số kỹ thuật vợt Joola Perseus 3S 16mm",
     category: "EQUIPMENT_SPEC",
-    content: `EQUIPMENT SPECIFICATION: JOOLA PERSEUS 3S 16MM (Ben Johns Signature).
-- Core: 16mm Reactive Polymer Honeycomb for elite control and dampening.
-- Surface: Charged Carbon Surface (Friction-enhanced for maximum topspin).
-- Weight: 7.8 - 8.2 oz (Midweight).
-- Grip Size: 4.25 in (Feel-Tec Pure Grip).
-- USAPA Approved: Yes, approved for all sanctioned tournament play.
-- Best For: Intermediate to Advanced players looking for controlled resets, spin generation, and tennis elbow protection due to vibration dampening.`,
+    content: `THÔNG SỐ KỸ THUẬT: JOOLA PERSEUS 3S 16MM (Phiên bản Ben Johns).
+- Lõi: Polymer tổ ong 16mm giúp kiểm soát bóng và giảm rung chấn tối đa.
+- Mặt vợt: Carbon nhám tăng ma sát tạo xoáy topspin vượt trội.
+- Trọng lượng: 7.8 - 8.2 oz (Cân bằng).
+- Chu vi tay cầm: 4.25 inch (Feel-Tec Pure Grip).
+- Chuẩn thi đấu USAPA: Đạt chuẩn thi đấu giải chính thức.
+- Phù hợp cho: Người chơi trung cấp đến chuyên nghiệp cần kiểm soát và bảo vệ khuỷu tay (hạn chế đau tay tennis elbow).`,
     metadata: { sku: "PAD-JLA-PER-01", price: 249.99, level: "intermediate_pro" },
-    keywords: ["joola", "perseus", "3s", "spin", "control", "16mm", "tennis elbow", "ben johns", "carbon"],
+    keywords: [
+      "joola", "perseus", "3s", "xoáy", "kiểm soát", "16mm", "đau khuỷu tay", "giảm chấn",
+      "spin", "control", "tennis elbow", "ben johns", "carbon",
+    ],
   },
   {
     id: "kb-4",
-    title: "Selkirk Vanguard Power Air Invikta Specifications",
+    title: "Thông số kỹ thuật vợt Selkirk Vanguard Power Air Invikta",
     category: "EQUIPMENT_SPEC",
-    content: `EQUIPMENT SPECIFICATION: SELKIRK VANGUARD POWER AIR INVIKTA.
-- Core: 13mm SuperCore Polymer designed for explosive power and fast hands.
-- Surface: QuadFlex 4-layer Hybrid Face (Carbon Fiber + Fiberglass blend).
-- Edge: Edgeless Aero-DuraEdge design for minimal drag and high swing speed.
-- Weight: 7.7 - 8.1 oz.
-- Best For: Power baseline drivers, fast kitchen hand battles, and aggressive singles/doubles attackers.`,
+    content: `THÔNG SỐ KỸ THUẬT: SELKIRK VANGUARD POWER AIR INVIKTA.
+- Lõi: SuperCore Polymer 13mm tối ưu lực đánh bùng nổ và phản xạ nhanh trên lưới.
+- Mặt vợt: Lai 4 lớp Carbon + Sợi thủy tinh QuadFlex.
+- Viền: Thiết kế không viền Aero-DuraEdge giảm lực cản không khí, tăng tốc độ vung vợt.
+- Trọng lượng: 7.7 - 8.1 oz.
+- Phù hợp cho: Lối đánh tấn công mạnh mẽ từ cuối sân và xử lý tốc độ cao ở khu vực gần lưới.`,
     metadata: { sku: "PAD-SLK-AIR-02", price: 229.99, level: "power_attacker" },
-    keywords: ["selkirk", "power air", "invikta", "power", "edgeless", "speed", "fast"],
+    keywords: [
+      "selkirk", "power air", "invikta", "lực đánh", "tấn công", "không viền", "tốc độ",
+      "power", "edgeless", "speed", "fast",
+    ],
   },
   {
     id: "kb-5",
-    title: "Pickleball Court Dimensions & Line Marking Standard",
+    title: "Quy chuẩn kích thước sân Pickleball & Luật khu vực bếp (Kitchen)",
     category: "COURT_RULES",
-    content: `COURT RULES & SPECIFICATIONS:
-- Court Dimensions: 20 feet wide by 44 feet long for both singles and doubles play.
-- Non-Volley Zone (The Kitchen): Extends 7 feet on each side of the net. Volleying while touching the kitchen line is a fault.
-- Net Height: 36 inches at sidelines and 34 inches at center court.
-- Indoor Court Surface: CushionX 9-layer acrylic polyurethane for joint protection.`,
+    content: `QUY CHUẨN SÂN THI ĐẤU PICKLEBALL:
+- Kích thước sân: Rộng 20 feet (6,10 m) x Dài 44 feet (13,41 m) cho cả đánh đơn và đánh đôi.
+- Khu vực cấm vô-lê (Kitchen): Rộng 7 feet (2,13 m) tính từ lưới về mỗi bên. Đánh bóng trên không khi chạm vạch Kitchen là phạm lỗi.
+- Chiều cao lưới: 36 inch ở hai cột bên và 34 inch ở chính giữa lưới.
+- Mặt sân trong nhà: Lớp phủ CushionX 9 lớp bảo vệ khớp gối cho người chơi.`,
     metadata: { ruleId: "SPEC-COURT" },
-    keywords: ["kitchen", "dimensions", "rules", "line", "net", "height", "fault", "cushionx"],
+    keywords: [
+      "kích thước", "sân", "luật", "lưới", "chiều cao", "vạch", "lỗi", "bếp",
+      "kitchen", "dimensions", "rules", "line", "net", "height", "fault", "cushionx",
+    ],
   },
 ];
 

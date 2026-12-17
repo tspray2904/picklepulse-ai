@@ -10,25 +10,29 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-const ROLE_META: Record<Role, { displayName: string; subtitle: string; dotColor: string }> = {
+const ROLE_META: Record<Role, { displayName: string; roleTitle: string; subtitle: string; dotColor: string }> = {
   ADMIN: {
-    displayName: "Alex Chen",
-    subtitle: "Owner / Admin",
+    displayName: "Trần Minh Tuấn",
+    roleTitle: "Chủ câu lạc bộ",
+    subtitle: "Quản trị viên",
     dotColor: "bg-purple-400",
   },
   MANAGER: {
-    displayName: "Sarah Lin",
-    subtitle: "Club Manager",
+    displayName: "Lê Thu Hà",
+    roleTitle: "Quản lý vận hành",
+    subtitle: "Quản lý CLB",
     dotColor: "bg-blue-400",
   },
   STAFF: {
-    displayName: "Marcus Vance",
-    subtitle: "Front Desk Staff",
+    displayName: "Phạm Quốc Bảo",
+    roleTitle: "Nhân viên lễ tân",
+    subtitle: "Trực quầy lễ tân",
     dotColor: "bg-emerald-400",
   },
   CUSTOMER: {
-    displayName: "Taylor Nguyen",
-    subtitle: "Player / Customer",
+    displayName: "Nguyễn Thảo Vy",
+    roleTitle: "Khách hàng",
+    subtitle: "Người chơi",
     dotColor: "bg-amber-400",
   },
 };
@@ -49,23 +53,23 @@ export function Header() {
   const getBreadcrumbTitle = (tab: string) => {
     switch (tab) {
       case "dashboard":
-        return activeRole === "ADMIN" ? "Owner Overview" : "Club Operations";
+        return activeRole === "ADMIN" ? "Tổng quan chủ sân" : "Vận hành CLB";
       case "courts":
         return activeRole === "CUSTOMER"
-          ? "Book a Court"
+          ? "Đặt sân"
           : activeRole === "STAFF"
-          ? "Court Check-in & Schedule"
-          : "Courts & Slots";
+          ? "Lịch sân & Nhận sân"
+          : "Lịch sân";
       case "shop":
-        return "Pro Shop";
+        return "Cửa hàng dụng cụ";
       case "inventory":
-        return activeRole === "ADMIN" ? "Inventory & Margin" : "Pro Shop Inventory";
+        return activeRole === "ADMIN" ? "Kho & Biên lợi nhuận" : "Kho dụng cụ";
       case "financials":
-        return "Financial Analytics";
+        return "Phân tích tài chính";
       case "copilot":
-        return "AI Assistant";
+        return "Trợ lý AI";
       default:
-        return "Dashboard";
+        return "Bảng điều khiển";
     }
   };
 
@@ -88,7 +92,7 @@ export function Header() {
         >
           <div className="flex items-center gap-2">
             <Search className="h-3.5 w-3.5 text-zinc-500" />
-            <span>Quick search...</span>
+            <span>Tìm kiếm nhanh...</span>
           </div>
           <kbd className="rounded border border-zinc-700 bg-zinc-800 px-1.5 py-0.5 text-[10px] font-mono text-zinc-300">
             ⌘K
@@ -100,7 +104,7 @@ export function Header() {
           className="flex h-9 items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
         >
           <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-          <span>AI Copilot</span>
+          <span>Trợ lý AI</span>
         </button>
 
         {/* Role Switcher */}
@@ -117,16 +121,16 @@ export function Header() {
                 {currentProfile.displayName}
               </span>
               <span className="text-[10px] text-zinc-400 leading-tight">
-                {activeRole} • {currentProfile.subtitle}
+                {currentProfile.subtitle}
               </span>
             </div>
             <ChevronDown className="h-3 w-3 text-zinc-500" />
           </button>
 
           {isRoleMenuOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-zinc-800 bg-zinc-900 p-2 shadow-2xl z-50">
+            <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-zinc-800 bg-zinc-900 p-2 shadow-2xl z-50">
               <div className="px-2 py-1.5 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                Switch Role View
+                Chuyển đổi vai trò xem
               </div>
               {roles.map((role) => {
                 const meta = ROLE_META[role];
@@ -142,8 +146,8 @@ export function Header() {
                     <div className="flex items-center gap-2.5">
                       <span className={`h-2 w-2 rounded-full ${meta.dotColor}`} />
                       <div>
-                        <div className="font-semibold text-white">{role}</div>
-                        <div className="text-[10px] text-zinc-400">{meta.subtitle}</div>
+                        <div className="font-semibold text-white">{meta.roleTitle}</div>
+                        <div className="text-[10px] text-zinc-400">{meta.displayName} • {meta.subtitle}</div>
                       </div>
                     </div>
                     {activeRole === role && (

@@ -33,7 +33,7 @@ describe("Step 18: Unit & Integration Tests - CRUD Operations & RBAC", () => {
       const created = db.createBooking(parsed.data);
       expect(created.checkinCode).toMatch(/^PK-\d{4}$/);
       expect(created.status).toBe("CONFIRMED");
-      expect(created.rental).toBe("Pro Demo Paddle");
+      expect(created.rental).toBe("Vợt dùng thử Pro");
     }
   });
 

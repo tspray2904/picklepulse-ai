@@ -36,6 +36,32 @@ interface Message {
   correspondingUserPrompt?: string;
 }
 
+const PARAM_LABELS_VIET: Record<string, string> = {
+  sku: "Mã hàng",
+  tenSanPham: "Tên sản phẩm",
+  soLuongNhap: "Số lượng nhập",
+  tongGiaVon: "Tổng giá vốn ($)",
+  maToChuc: "Mã đơn vị CLB",
+  maDatSan: "Mã đặt sân",
+  nguoiChoi: "Người chơi",
+  san: "Sân",
+  khungGio: "Khung giờ",
+  soTienHoan: "Số tiền hoàn ($)",
+};
+
+function renderSimpleBold(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={i} className="font-bold text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    )
+  );
+}
+
 export function AICommandBar() {
   const { isAICopilotOpen, setAICopilotOpen, activeTab, activeRole } = useApp();
   const [input, setInput] = useState("");
@@ -54,31 +80,40 @@ export function AICommandBar() {
     {
       id: "m-1",
       sender: "ai",
-      text: "👋 Hi! I'm your **PicklePulse AI Engine** (Gemini + RAG + Tool Calling). I'm grounded in official club rules, weather alerts, and pro shop inventory. Ask me anything or trigger operational actions!",
+      text: "Xin chào! Tôi là **Trợ lý AI PicklePulse**. Tôi nắm rõ nội quy sân, cảnh báo thời tiết và tình trạng tồn kho cửa hàng. Bạn cần hỗ trợ gì hôm nay?",
     },
   ]);
+
+  const CONTEXT_VIET: Record<string, string> = {
+    dashboard: "Tổng quan",
+    courts: "Lịch sân",
+    shop: "Cửa hàng dụng cụ",
+    inventory: "Kho hàng",
+    financials: "Phân tích tài chính",
+    copilot: "Trợ lý AI",
+  };
 
   const getContextChips = () => {
     switch (activeTab) {
       case "courts":
         return [
-          "Check outdoor rain forecast & policy",
-          "Cancel Elena Rostova's booking & refund",
-          "What is our club rainout credit policy?",
+          "Kiểm tra dự báo mưa sân ngoài trời",
+          "Hủy lịch sân của Lê Hải Yến và hoàn tiền",
+          "Chính sách hoàn tiền khi trời mưa như thế nào?",
         ];
       case "inventory":
         return [
-          "Order wholesale restock for low stock balls",
-          "Which paddle is best for tennis elbow?",
-          "How does our $10 demo rental credit work?",
+          "Nhập bổ sung tồn kho bóng sắp hết",
+          "Vợt nào giúp giảm đau khuỷu tay tốt nhất?",
+          "Chính sách khấu trừ $10 thuê vợt dùng thử ra sao?",
         ];
       case "financials":
       case "dashboard":
       default:
         return [
-          "Give me today's executive revenue digest",
-          "What is our rainout cancellation policy?",
-          "Check inventory stockouts & draft restock",
+          "Tóm tắt doanh thu và hiệu suất hôm nay",
+          "Chính sách hoàn tiền khi trời mưa như thế nào?",
+          "Kiểm tra hàng sắp hết & soạn đơn nhập kho",
         ];
     }
   };
@@ -101,7 +136,7 @@ export function AICommandBar() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         messageId: msg.id,
-        prompt: msg.correspondingUserPrompt || "Direct AI query",
+        prompt: msg.correspondingUserPrompt || "Hỏi đáp AI trực tiếp",
         responsePreview: msg.text,
         rating: "THUMBS_UP",
         userRole: activeRole,
@@ -128,7 +163,7 @@ export function AICommandBar() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         messageId: msg.id,
-        prompt: msg.correspondingUserPrompt || "Direct AI query",
+        prompt: msg.correspondingUserPrompt || "Hỏi đáp AI trực tiếp",
         responsePreview: msg.text,
         rating: "THUMBS_DOWN",
         gapCategory: selectedGapCategory,
@@ -186,7 +221,7 @@ export function AICommandBar() {
           {
             id: `ai-${Date.now()}`,
             sender: "ai",
-            text: data.text || "I have processed your query.",
+            text: data.text || "Tôi đã xử lý xong yêu cầu của bạn.",
             correspondingUserPrompt: text,
           },
         ]);
@@ -197,7 +232,7 @@ export function AICommandBar() {
         {
           id: `ai-${Date.now()}`,
           sender: "ai",
-          text: "⚠️ Connection error contacting the AI Engine.",
+          text: "⚠️ Lỗi kết nối tới máy chủ AI.",
           correspondingUserPrompt: text,
         },
       ]);
@@ -238,7 +273,7 @@ export function AICommandBar() {
         },
       ]);
     } catch {
-      alert("Error executing approved action");
+      alert("Lỗi khi thực thi thao tác đã phê duyệt");
     } finally {
       setIsTyping(false);
     }
@@ -248,11 +283,11 @@ export function AICommandBar() {
     return (
       <button
         onClick={() => setAICopilotOpen(true)}
-        aria-label="Open AI Copilot"
+        aria-label="Mở Trợ lý AI Copilot"
         className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 px-4 py-3 text-zinc-950 font-bold text-sm shadow-2xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all duration-200"
       >
         <Sparkles className="h-5 w-5 text-zinc-950 animate-spin" />
-        <span>Ask Copilot</span>
+        <span>Hỏi Trợ lý AI</span>
         <span className="flex h-2 w-2 rounded-full bg-emerald-950 animate-ping" />
       </button>
     );
@@ -262,7 +297,7 @@ export function AICommandBar() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="PicklePulse AI Engine & Copilot"
+      aria-label="Trợ lý AI PicklePulse"
       className="fixed bottom-6 right-6 z-50 flex h-[660px] w-[430px] flex-col rounded-3xl border border-zinc-800 bg-zinc-950/95 shadow-2xl backdrop-blur-2xl overflow-hidden animate-in slide-in-from-bottom-5 duration-200"
     >
       {/* Header */}
@@ -273,13 +308,13 @@ export function AICommandBar() {
           </div>
           <div>
             <div className="flex items-center gap-1.5 font-bold text-sm text-white">
-              <span>PicklePulse AI Engine</span>
+              <span>Trợ lý AI PicklePulse</span>
               <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[9px] font-bold text-emerald-400 border border-emerald-500/30">
-                RAG + Continuous Feedback
+                Tra cứu nội quy & Phản hồi
               </span>
             </div>
             <div className="text-[10px] text-zinc-400">
-              Active Context: <strong className="text-zinc-200 capitalize">{activeTab}</strong>
+              Ngữ cảnh hiện tại: <strong className="text-zinc-200">{CONTEXT_VIET[activeTab] || activeTab}</strong>
             </div>
           </div>
         </div>
@@ -317,21 +352,21 @@ export function AICommandBar() {
                       : "bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-tl-none whitespace-pre-wrap"
                   }`}
                 >
-                  <div>{m.text}</div>
+                  <div>{renderSimpleBold(m.text)}</div>
 
                   {/* Step 14: Human-in-the-Loop Confirmation Card */}
                   {m.actionProposal && !m.isActionExecuted && (
                     <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
                       <div className="flex items-center gap-1.5 text-amber-300 font-bold text-xs">
                         <AlertTriangle className="h-4 w-4" />
-                        <span>Human-in-the-Loop Approval Required</span>
+                        <span>Cần xác nhận thực thi</span>
                       </div>
 
-                      <div className="bg-zinc-950/80 rounded-lg p-2 font-mono text-[10px] text-zinc-300 space-y-1">
+                      <div className="bg-zinc-950/80 rounded-lg p-2 text-[11px] text-zinc-300 space-y-1">
                         {Object.entries(m.actionProposal.parameters).map(([key, val]) => (
-                          <div key={key} className="flex justify-between">
-                            <span className="text-zinc-500">{key}:</span>
-                            <span className="text-emerald-400 font-semibold">{String(val)}</span>
+                          <div key={key} className="flex justify-between gap-2">
+                            <span className="text-zinc-500">{PARAM_LABELS_VIET[key] || key}:</span>
+                            <span className="text-emerald-400 font-semibold text-right">{String(val)}</span>
                           </div>
                         ))}
                       </div>
@@ -342,7 +377,7 @@ export function AICommandBar() {
                           className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors shadow-md shadow-emerald-500/20"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Approve & Execute</span>
+                          <span>Phê duyệt & Thực thi</span>
                         </button>
                       </div>
                     </div>
@@ -352,7 +387,7 @@ export function AICommandBar() {
                   {m.actionProposal && m.isActionExecuted && (
                     <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/20">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Action Approved & Recorded in audit_logs</span>
+                      <span>Đã phê duyệt & Ghi vào nhật ký hệ thống</span>
                     </div>
                   )}
 
@@ -363,26 +398,26 @@ export function AICommandBar() {
                         {userFeedback?.rating === "THUMBS_UP" ? (
                           <span className="flex items-center gap-1 text-emerald-400 font-bold">
                             <ThumbsUp className="h-3.5 w-3.5 fill-emerald-500" />
-                            <span>Helpful</span>
+                            <span>Hữu ích</span>
                           </span>
                         ) : userFeedback?.rating === "THUMBS_DOWN" ? (
                           <span className="flex items-center gap-1 text-amber-400 font-bold">
                             <ThumbsDown className="h-3.5 w-3.5 fill-amber-500" />
-                            <span>Feedback Logged</span>
+                            <span>Đã ghi nhận góp ý</span>
                           </span>
                         ) : (
                           <>
-                            <span className="text-[10px] text-zinc-500">Was this accurate?</span>
+                            <span className="text-[10px] text-zinc-500">Câu trả lời có chính xác?</span>
                             <button
                               onClick={() => handleThumbsUp(m)}
-                              title="Helpful answer"
+                              title="Hữu ích"
                               className="p-1 hover:text-emerald-400 transition-colors rounded"
                             >
                               <ThumbsUp className="h-3.5 w-3.5" />
                             </button>
                             <button
                               onClick={() => handleThumbsDownClick(m.id)}
-                              title="Report gap / inaccuracy"
+                              title="Báo lỗi / Thiếu thông tin"
                               className="p-1 hover:text-rose-400 transition-colors rounded"
                             >
                               <ThumbsDown className="h-3.5 w-3.5" />
@@ -394,7 +429,7 @@ export function AICommandBar() {
                       {/* Step 16: Copy to Clipboard */}
                       <button
                         onClick={() => handleCopy(m.id, m.text)}
-                        aria-label="Copy to clipboard"
+                        aria-label="Sao chép nội dung"
                         className="p-1 text-zinc-500 hover:text-white transition-colors"
                       >
                         {copiedId === m.id ? (
@@ -410,15 +445,15 @@ export function AICommandBar() {
                   {isNegativeActive && (
                     <div className="mt-2.5 rounded-xl border border-zinc-700 bg-zinc-950 p-2.5 space-y-2 animate-in fade-in duration-150">
                       <div className="text-[11px] font-bold text-zinc-300">
-                        What was missing or inaccurate?
+                        Nội dung còn thiếu hoặc chưa chính xác?
                       </div>
 
                       <div className="grid grid-cols-2 gap-1.5 text-[10px]">
                         {[
-                          { key: "RAG_GAP", label: "Missing Club Knowledge" },
-                          { key: "INACCURATE_FACT", label: "Inaccurate Numbers" },
-                          { key: "TOOL_FAILURE", label: "Wrong Tool/Action" },
-                          { key: "TONE_OR_FORMAT", label: "Poor Formatting" },
+                          { key: "RAG_GAP", label: "Thiếu dữ liệu quy định" },
+                          { key: "INACCURATE_FACT", label: "Sai số liệu" },
+                          { key: "TOOL_FAILURE", label: "Sai công cụ thực thi" },
+                          { key: "TONE_OR_FORMAT", label: "Diễn đạt chưa rõ" },
                         ].map((cat) => (
                           <button
                             key={cat.key}
@@ -439,7 +474,7 @@ export function AICommandBar() {
                         type="text"
                         value={negativeComment}
                         onChange={(e) => setNegativeComment(e.target.value)}
-                        placeholder="Optional details (e.g. Needs junior tournament rules)..."
+                        placeholder="Chi tiết bổ sung (VD: Cần thêm quy định giải đấu)..."
                         className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
                       />
 
@@ -449,14 +484,14 @@ export function AICommandBar() {
                           onClick={() => setActiveFeedbackModalMsgId(null)}
                           className="px-2 py-1 text-[10px] text-zinc-400 hover:text-white"
                         >
-                          Cancel
+                          Hủy
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSubmitNegativeFeedback(m)}
                           className="rounded-lg bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-zinc-950 hover:bg-amber-400 transition-colors"
                         >
-                          Log to RAG Gap Queue
+                          Gửi góp ý cải thiện
                         </button>
                       </div>
                     </div>
@@ -478,7 +513,7 @@ export function AICommandBar() {
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
               <Bot className="h-3.5 w-3.5" />
             </div>
-            <span className="animate-pulse">Synthesizing with RAG Knowledge & Tools...</span>
+            <span className="animate-pulse">Đang tra cứu dữ liệu & tổng hợp câu trả lời...</span>
           </div>
         )}
       </div>
@@ -486,7 +521,7 @@ export function AICommandBar() {
       {/* Suggested Quick Prompt Chips */}
       <div className="border-t border-zinc-800/80 px-3 py-2 bg-zinc-950/60">
         <div className="mb-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500">
-          Suggested for {activeTab}
+          Gợi ý cho {CONTEXT_VIET[activeTab] || activeTab}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {getContextChips().map((chip, idx) => (
@@ -514,7 +549,7 @@ export function AICommandBar() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about rain policy, paddle gear, or trigger restock..."
+            placeholder="Hỏi về quy định mưa, chọn vợt, hoặc nhập kho..."
             className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
           />
           <button

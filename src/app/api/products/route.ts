@@ -41,7 +41,7 @@ export async function DELETE(request: NextRequest) {
 
   if (!id) {
     return NextResponse.json(
-      { success: false, error: "Missing required product id" },
+      { success: false, error: "Thiếu mã sản phẩm (id)" },
       { status: 400 }
     );
   }
@@ -49,10 +49,10 @@ export async function DELETE(request: NextRequest) {
   const removed = db.deleteProduct(id);
   if (!removed) {
     return NextResponse.json(
-      { success: false, error: "Product record not found" },
+      { success: false, error: "Không tìm thấy sản phẩm" },
       { status: 404 }
     );
   }
 
-  return NextResponse.json({ success: true, message: `Product ${id} deleted.` });
+  return NextResponse.json({ success: true, message: `Đã xóa sản phẩm ${id}.` });
 }

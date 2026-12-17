@@ -24,6 +24,16 @@ interface ProShopStorefrontProps {
   onOrderCompleted: () => void;
 }
 
+const CATEGORY_VIET: Record<string, string> = {
+  ALL: "Tất cả sản phẩm",
+  PADDLE: "Vợt Pickleball",
+  BALLS: "Bóng thi đấu",
+  APPAREL: "Trang phục",
+  FOOTWEAR: "Giày chuyên dụng",
+  ACCESSORY: "Phụ kiện & Quấn cán",
+  BEVERAGE_SNACK: "Đồ uống & Ăn nhẹ",
+};
+
 export function ProShopStorefront({
   products,
   viewerRole = "CUSTOMER",
@@ -33,9 +43,9 @@ export function ProShopStorefront({
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [customerName, setCustomerName] = useState(
-    viewerRole === "CUSTOMER" ? "Taylor Nguyen" : "Walk-in Customer"
+    viewerRole === "CUSTOMER" ? "Nguyễn Thảo Vy" : "Khách vãng lai"
   );
-  const [customerEmail, setCustomerEmail] = useState("taylor@pickleball.club");
+  const [customerEmail, setCustomerEmail] = useState("thaovy@pickleball.club");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [recentReceipt, setRecentReceipt] = useState<ShopOrder | null>(null);
@@ -130,7 +140,7 @@ export function ProShopStorefront({
         setCheckoutError(
           typeof json.error === "string"
             ? json.error
-            : "Please check your name, email, and item quantities."
+            : "Vui lòng kiểm tra lại họ tên, email và số lượng sản phẩm."
         );
         return;
       }
@@ -140,7 +150,7 @@ export function ProShopStorefront({
       mutateOrders();
       onOrderCompleted();
     } catch {
-      setCheckoutError("Network error while completing checkout.");
+      setCheckoutError("Lỗi kết nối mạng khi hoàn tất thanh toán.");
     } finally {
       setIsCheckingOut(false);
     }
@@ -156,10 +166,10 @@ export function ProShopStorefront({
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <ShoppingBag className="h-4 w-4 text-emerald-400" />
-                  <span>Pro Shop Storefront</span>
+                  <span>Cửa hàng Dụng cụ</span>
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Browse paddles, pickleballs, and grips. Inventory updates automatically after checkout.
+                  Chọn mua vợt, bóng thi đấu và phụ kiện chính hãng. Tồn kho được cập nhật tự động sau khi thanh toán.
                 </p>
               </div>
 
@@ -169,7 +179,7 @@ export function ProShopStorefront({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search gear or brand..."
+                  placeholder="Tìm sản phẩm hoặc thương hiệu..."
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
@@ -188,7 +198,7 @@ export function ProShopStorefront({
                       : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
-                  {cat === "ALL" ? "All Gear" : cat}
+                  {CATEGORY_VIET[cat] || cat}
                 </button>
               ))}
             </div>
@@ -208,7 +218,7 @@ export function ProShopStorefront({
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
-                          {product.brand} • {product.category}
+                          {product.brand} • {CATEGORY_VIET[product.category] || product.category}
                         </span>
                         <span
                           className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
@@ -220,8 +230,8 @@ export function ProShopStorefront({
                           }`}
                         >
                           {isOutOfStock
-                            ? "Out of Stock"
-                            : `${product.stockQuantity} in stock`}
+                            ? "Hết hàng"
+                            : `Còn ${product.stockQuantity} SP`}
                         </span>
                       </div>
 
@@ -229,7 +239,7 @@ export function ProShopStorefront({
                         {product.name}
                       </h3>
                       <div className="text-[11px] font-mono text-zinc-500">
-                        SKU: {product.sku}
+                        Mã SKU: {product.sku}
                       </div>
                     </div>
 
@@ -247,10 +257,10 @@ export function ProShopStorefront({
                         <Plus className="h-3.5 w-3.5" />
                         <span>
                           {isOutOfStock
-                            ? "Sold Out"
+                            ? "Hết hàng"
                             : inCartQty > 0
-                            ? `Add More (${inCartQty})`
-                            : "Add to Cart"}
+                            ? `Thêm nữa (${inCartQty})`
+                            : "Thêm vào giỏ"}
                         </span>
                       </button>
                     </div>
@@ -260,7 +270,7 @@ export function ProShopStorefront({
 
               {filteredProducts.length === 0 && (
                 <div className="col-span-full py-10 text-center text-xs text-zinc-500">
-                  No products match your search.
+                  Không tìm thấy sản phẩm phù hợp.
                 </div>
               )}
             </div>
@@ -273,10 +283,10 @@ export function ProShopStorefront({
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <ShoppingCart className="h-4 w-4 text-emerald-400" />
-                <span>Your Cart</span>
+                <span>Giỏ hàng của bạn</span>
               </h3>
               <span className="text-xs font-mono text-zinc-400">
-                {cartItems.reduce((sum, i) => sum + i.quantity, 0)} items
+                {cartItems.reduce((sum, i) => sum + i.quantity, 0)} sản phẩm
               </span>
             </div>
 
@@ -284,7 +294,7 @@ export function ProShopStorefront({
               <div className="py-8 text-center space-y-2">
                 <Package className="h-8 w-8 text-zinc-700 mx-auto" />
                 <p className="text-xs text-zinc-400">
-                  Your cart is empty. Click <strong>Add to Cart</strong> on any item to start an order.
+                  Giỏ hàng đang trống. Nhấn <strong>Thêm vào giỏ</strong> ở bất kỳ sản phẩm nào để bắt đầu đặt mua.
                 </p>
               </div>
             ) : (
@@ -299,7 +309,7 @@ export function ProShopStorefront({
                         {product.name}
                       </div>
                       <div className="text-[11px] font-mono text-zinc-400">
-                        {formatCurrency(product.retailPrice)} each
+                        {formatCurrency(product.retailPrice)} / cái
                       </div>
                     </div>
 
@@ -332,7 +342,7 @@ export function ProShopStorefront({
                           updateCartQty(product.id, -quantity, product.stockQuantity)
                         }
                         className="h-6 w-6 rounded-lg text-rose-400 hover:bg-rose-500/15 flex items-center justify-center ml-1"
-                        title="Remove item"
+                        title="Xóa sản phẩm"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -346,7 +356,7 @@ export function ProShopStorefront({
             <form onSubmit={handleCheckout} className="space-y-3 pt-2 border-t border-zinc-800">
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                  Player / Customer Name
+                  Họ tên khách hàng
                 </label>
                 <input
                   type="text"
@@ -359,7 +369,7 @@ export function ProShopStorefront({
 
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                  Receipt Email
+                  Email nhận hóa đơn
                 </label>
                 <input
                   type="email"
@@ -377,7 +387,7 @@ export function ProShopStorefront({
               )}
 
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-zinc-400">Total Due</span>
+                <span className="text-xs text-zinc-400">Tổng thanh toán</span>
                 <span className="text-lg font-black text-emerald-400">
                   {formatCurrency(cartSubtotal)}
                 </span>
@@ -389,7 +399,7 @@ export function ProShopStorefront({
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>{isCheckingOut ? "Processing..." : "Complete Purchase"}</span>
+                <span>{isCheckingOut ? "Đang xử lý..." : "Hoàn tất thanh toán"}</span>
               </button>
             </form>
 
@@ -398,15 +408,15 @@ export function ProShopStorefront({
               <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 space-y-1.5 text-xs">
                 <div className="flex items-center justify-between font-bold text-emerald-300">
                   <span className="flex items-center gap-1.5">
-                    <Receipt className="h-4 w-4" /> Order Paid!
+                    <Receipt className="h-4 w-4" /> Đã thanh toán!
                   </span>
                   <span className="font-mono">{recentReceipt.receiptNumber}</span>
                 </div>
                 <div className="text-[11px] text-zinc-200">
-                  Thanks, {recentReceipt.customerName}! Ready for club counter pickup.
+                  Cảm ơn {recentReceipt.customerName}! Vui lòng nhận hàng tại quầy câu lạc bộ.
                 </div>
                 <div className="text-[11px] font-mono text-emerald-400">
-                  Charged: {formatCurrency(recentReceipt.totalAmount)}
+                  Đã thu: {formatCurrency(recentReceipt.totalAmount)}
                 </div>
               </div>
             )}
@@ -416,7 +426,7 @@ export function ProShopStorefront({
           {viewerRole !== "CUSTOMER" && (
             <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4 space-y-2.5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Recent Store Orders
+                Đơn hàng gần đây tại quầy
               </h4>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {orders.slice(0, 5).map((ord) => (

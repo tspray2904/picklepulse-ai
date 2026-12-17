@@ -30,13 +30,14 @@ interface DataTableProps<T> {
     key: keyof T;
     label: string;
     options: string[];
+    optionLabels?: Record<string, string>;
   };
 }
 
 export function DataTable<T extends Record<string, any>>({
   data,
   columns,
-  searchPlaceholder = "Search records...",
+  searchPlaceholder = "Tìm kiếm bản ghi...",
   searchKey,
   title,
   exportFileName = "pickleball-data-export.csv",
@@ -157,7 +158,7 @@ export function DataTable<T extends Record<string, any>>({
           <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
             <span>{title}</span>
             <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
-              {filteredData.length} records
+              {filteredData.length} bản ghi
             </span>
           </h3>
         )}
@@ -190,10 +191,10 @@ export function DataTable<T extends Record<string, any>>({
                 }}
                 className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer"
               >
-                <option value="ALL">All {filterOptions.label}</option>
+                <option value="ALL">Tất cả {filterOptions.label.toLowerCase()}</option>
                 {filterOptions.options.map((opt) => (
                   <option key={opt} value={opt} className="bg-zinc-900">
-                    {opt}
+                    {filterOptions.optionLabels?.[opt] || opt}
                   </option>
                 ))}
               </select>
@@ -206,7 +207,7 @@ export function DataTable<T extends Record<string, any>>({
             className="flex h-8 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-semibold text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-400 transition-colors"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>Export CSV</span>
+            <span>Xuất CSV</span>
           </button>
         </div>
       </div>
@@ -219,7 +220,7 @@ export function DataTable<T extends Record<string, any>>({
               <th className="w-10 px-3 py-3 text-center">
                 <input
                   type="checkbox"
-                  aria-label="Select all rows"
+                  aria-label="Chọn tất cả hàng"
                   checked={
                     paginatedData.length > 0 &&
                     selectedRows.size === paginatedData.length
@@ -263,7 +264,7 @@ export function DataTable<T extends Record<string, any>>({
                   colSpan={columns.length + 1}
                   className="py-8 text-center text-zinc-500 text-xs"
                 >
-                  No matching records found.
+                  Không có dữ liệu phù hợp.
                 </td>
               </tr>
             ) : (
@@ -279,7 +280,7 @@ export function DataTable<T extends Record<string, any>>({
                     <td className="px-3 py-3 text-center">
                       <input
                         type="checkbox"
-                        aria-label={`Select row ${idx + 1}`}
+                        aria-label={`Chọn hàng ${idx + 1}`}
                         checked={isSelected}
                         onChange={() => handleToggleRow(idx)}
                         className="rounded border-zinc-700 bg-zinc-800 text-emerald-500 focus:ring-0 cursor-pointer"
@@ -301,7 +302,7 @@ export function DataTable<T extends Record<string, any>>({
       {/* Pagination Controls */}
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
         <div className="flex items-center gap-2">
-          <span>Rows per page:</span>
+          <span>Số dòng / trang:</span>
           <select
             value={pageSize}
             onChange={(e) => {
@@ -315,20 +316,20 @@ export function DataTable<T extends Record<string, any>>({
             <option value={25}>25</option>
           </select>
           <span className="text-zinc-500">
-            Showing {(currentPage - 1) * pageSize + 1} to{" "}
-            {Math.min(currentPage * pageSize, sortedData.length)} of{" "}
+            Hiển thị {sortedData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} –{" "}
+            {Math.min(currentPage * pageSize, sortedData.length)} /{" "}
             {sortedData.length}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           <span>
-            Page {currentPage} of {totalPages}
+            Trang {currentPage} / {totalPages}
           </span>
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            aria-label="Previous page"
+            aria-label="Trang trước"
             className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 hover:bg-zinc-800 disabled:opacity-40 disabled:hover:bg-zinc-900 transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -336,7 +337,7 @@ export function DataTable<T extends Record<string, any>>({
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            aria-label="Next page"
+            aria-label="Trang sau"
             className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 hover:bg-zinc-800 disabled:opacity-40 disabled:hover:bg-zinc-900 transition-colors"
           >
             <ChevronRight className="h-4 w-4" />

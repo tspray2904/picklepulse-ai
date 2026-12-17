@@ -18,7 +18,7 @@ export function MetricCard({
   title,
   value,
   change,
-  changePeriod = "vs last month",
+  changePeriod = "so với tháng trước",
   icon: Icon,
   iconColor = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
   badge,

@@ -10,12 +10,12 @@ import { ALL_FACILITY_SLOTS_30M } from "@/lib/courtSchedule";
 import { CheckCircle2 } from "lucide-react";
 
 const courtBookingSchema = z.object({
-  courtId: z.string().min(1, "Please select a court"),
-  playerName: z.string().min(2, "Player name must be at least 2 characters"),
-  playerEmail: z.string().email("Invalid email address"),
-  bookingDate: z.string().min(1, "Please select a date"),
-  timeSlot: z.string().min(1, "Please select a time slot"),
-  durationHours: z.number().min(1, "Minimum duration is 1 hour").max(3, "Maximum 3 hours"),
+  courtId: z.string().min(1, "Vui lòng chọn sân"),
+  playerName: z.string().min(2, "Họ tên người chơi phải có ít nhất 2 ký tự"),
+  playerEmail: z.string().email("Địa chỉ email không hợp lệ"),
+  bookingDate: z.string().min(1, "Vui lòng chọn ngày đặt"),
+  timeSlot: z.string().min(1, "Vui lòng chọn khung giờ"),
+  durationHours: z.number().min(1, "Thời lượng tối thiểu là 1 giờ").max(3, "Tối đa 3 giờ"),
   includePaddleRental: z.boolean(),
 });
 
@@ -90,14 +90,14 @@ export function CourtBookingModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Reserve a Pickleball Court"
-      description="Book an indoor or outdoor court with instant availability check."
+      title="Đặt sân Pickleball"
+      description="Chọn sân trong nhà hoặc ngoài trời với cơ chế kiểm tra trùng giờ tức thì."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Court Selection */}
         <div>
           <label className="block text-xs font-semibold text-zinc-300 mb-1">
-            Pickleball Court
+            Chọn sân Pickleball
           </label>
           <select
             {...register("courtId")}
@@ -106,17 +106,17 @@ export function CourtBookingModal({
             {courts && courts.length > 0 ? (
               courts.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} - {c.surface} (${c.hourlyRate}/hr)
+                  {c.name} - {c.surface} (${c.hourlyRate}/giờ)
                 </option>
               ))
             ) : (
               <>
-                <option value="court-1">Court 1 (Championship Indoor - CushionX)</option>
-                <option value="court-2">Court 2 (Indoor Pro - Acrylic)</option>
-                <option value="court-3">Court 3 (Indoor Standard - CushionX)</option>
-                <option value="court-4">Court 4 (Outdoor Lighted 1)</option>
-                <option value="court-5">Court 5 (Outdoor Lighted 2)</option>
-                <option value="court-6">Court 6 (Outdoor Practice Court)</option>
+                <option value="court-1">Sân 1 (Trong nhà - Thi đấu - CushionX)</option>
+                <option value="court-2">Sân 2 (Trong nhà - Cao cấp - Acrylic)</option>
+                <option value="court-3">Sân 3 (Trong nhà - Tiêu chuẩn - CushionX)</option>
+                <option value="court-4">Sân 4 (Ngoài trời - Có đèn 1)</option>
+                <option value="court-5">Sân 5 (Ngoài trời - Có đèn 2)</option>
+                <option value="court-6">Sân 6 (Ngoài trời - Tập luyện)</option>
               </>
             )}
           </select>
@@ -129,12 +129,12 @@ export function CourtBookingModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Player Full Name
+              Họ tên người chơi
             </label>
             <input
               type="text"
               {...register("playerName")}
-              placeholder="e.g. Marcus Vance"
+              placeholder="VD: Nguyễn Thảo Vy"
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             {errors.playerName && (
@@ -146,12 +146,12 @@ export function CourtBookingModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Player Email
+              Email liên hệ
             </label>
             <input
               type="email"
               {...register("playerEmail")}
-              placeholder="e.g. marcus@example.com"
+              placeholder="VD: thaovy@example.com"
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             {errors.playerEmail && (
@@ -166,7 +166,7 @@ export function CourtBookingModal({
         <div className="grid grid-cols-3 gap-2.5">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Date
+              Ngày chơi
             </label>
             <input
               type="date"
@@ -182,7 +182,7 @@ export function CourtBookingModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Start Time
+              Giờ bắt đầu
             </label>
             <select
               {...register("timeSlot")}
@@ -198,15 +198,15 @@ export function CourtBookingModal({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Duration
+              Thời lượng
             </label>
             <select
               {...register("durationHours", { valueAsNumber: true })}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             >
-              <option value={1}>1.0 Hour</option>
-              <option value={1.5}>1.5 Hours</option>
-              <option value={2}>2.0 Hours</option>
+              <option value={1}>1,0 giờ</option>
+              <option value={1.5}>1,5 giờ</option>
+              <option value={2}>2,0 giờ</option>
             </select>
           </div>
         </div>
@@ -224,7 +224,7 @@ export function CourtBookingModal({
               htmlFor="paddle-rental"
               className="text-xs font-medium text-zinc-200 cursor-pointer"
             >
-              Add Pro Demo Paddle Rental (+$10)
+              Thuê kèm vợt dùng thử Pro (+$10)
             </label>
           </div>
           <span className="text-[11px] text-emerald-400 font-semibold">Selkirk / Joola</span>
@@ -234,7 +234,7 @@ export function CourtBookingModal({
         <div className="flex items-center justify-between border-t border-zinc-800/80 pt-4">
           <div>
             <span className="text-[10px] text-zinc-500 uppercase tracking-wider block">
-              Estimated Total
+              Tổng tiền tạm tính
             </span>
             <span className="text-lg font-black text-emerald-400">
               ${estimatedTotal.toFixed(2)}
@@ -247,7 +247,7 @@ export function CourtBookingModal({
               onClick={onClose}
               className="rounded-xl px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
@@ -255,7 +255,7 @@ export function CourtBookingModal({
               className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
             >
               <CheckCircle2 className="h-4 w-4" />
-              <span>Confirm Reservation</span>
+              <span>Xác nhận đặt sân</span>
             </button>
           </div>
         </div>

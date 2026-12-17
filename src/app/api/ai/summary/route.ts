@@ -10,44 +10,44 @@ export async function POST(request: NextRequest) {
 
     if (tableType === "BOOKINGS") {
       summary = {
-        title: "AI Analysis: Live Court Reservations",
+        title: "Phân tích AI: Tình hình đặt sân trực tuyến",
         keyMetrics: [
-          { label: "Active Occupancy", value: "86.5%", status: "positive" },
-          { label: "Prime Slot Utilization", value: "94.0%", status: "positive" },
-          { label: "Weather Risk Slots", value: "2 Courts", status: "warning" },
+          { label: "Tỷ lệ lấp đầy", value: "86.5%", status: "positive" },
+          { label: "Công suất giờ vàng", value: "94.0%", status: "positive" },
+          { label: "Nguy cơ thời tiết", value: "2 sân", status: "warning" },
         ],
         keyTakeaways: [
-          "Peak demand is concentrated between 5:00 PM and 8:30 PM with zero open indoor slots.",
-          "Demo paddle rental attach rate is 40% among checked-in players (generating +$30 rental fees today).",
-          "Outdoor Court 4 has an impending weather window after 6:30 PM.",
+          "Nhu cầu đặt sân tập trung cao nhất từ 17:00 đến 20:30, các sân trong nhà đã kín lịch.",
+          "Tỷ lệ khách thuê vợt dùng thử đạt 40% trong tổng lượt vào sân (tạo thêm +$30 doanh thu phụ kiện hôm nay).",
+          "Sân 4 ngoài trời có nguy cơ mưa sau 18:30.",
         ],
         anomaliesDetected: [
-          "Court 6 (Outdoor Practice) has 50% utilization due to lack of lighting after dusk.",
+          "Sân 6 (Ngoài trời - Tập luyện) mới đạt 50% công suất do chưa lắp hệ thống đèn chiếu sáng buổi tối.",
         ],
         recommendedActions: [
-          "Proactively offer indoor Court 1 migration to Elena Rostova (Court 4).",
-          "Open 7:00 AM early-bird discount slot for tomorrow to capture overflow morning players.",
+          "Chủ động liên hệ đề xuất chuyển lịch của Lê Hải Yến (Sân 4) sang Sân 1 trong nhà khi trời mưa.",
+          "Mở khung giờ ưu đãi sáng sớm 07:00 cho ngày mai để điều tiết bớt lượng khách buổi tối.",
         ],
       };
     } else {
       summary = {
-        title: "AI Analysis: Pro Shop Inventory & Margins",
+        title: "Phân tích AI: Tồn kho & Biên lợi nhuận Pro Shop",
         keyMetrics: [
-          { label: "Average Gross Margin", value: "39.4%", status: "positive" },
-          { label: "Low Stock Items", value: "2 SKUs", status: "warning" },
-          { label: "Capital Tied in Stock", value: "$3,845.00", status: "neutral" },
+          { label: "Biên lợi nhuận TB", value: "39.4%", status: "positive" },
+          { label: "SP sắp hết hàng", value: "2 mã SKU", status: "warning" },
+          { label: "Vốn tồn kho", value: "$3,845.00", status: "neutral" },
         ],
         keyTakeaways: [
-          "Joola Perseus 3S and Franklin X-40 balls have high inventory turnover velocity.",
-          "Franklin X-40 Pickleballs (3-pack) are down to 3 units (dangerously close to stockout).",
-          "Tourna Mega Tac overgrips have the highest margin (48.5%).",
+          "Vợt Joola Perseus 3S và bóng Franklin X-40 là hai mặt hàng có tốc độ tiêu thụ nhanh nhất.",
+          "Bóng Franklin X-40 (Hộp 3 quả) chỉ còn 3 hộp, dưới ngưỡng an toàn (10 hộp).",
+          "Quấn cán vợt Tourna Mega Tac có biên lợi nhuận cao nhất đạt 48.5%.",
         ],
         anomaliesDetected: [
-          "Franklin X-40 restock lead time is currently 3 days; ordering now avoids weekend stockout.",
+          "Thời gian giao hàng bổ sung bóng Franklin X-40 mất 3 ngày; cần đặt nhập sớm để tránh đứt hàng cuối tuần.",
         ],
         recommendedActions: [
-          "Trigger wholesale restock of 20 packs of Franklin X-40 ($110 wholesale cost).",
-          "Bundle Tourna overgrip with every Joola paddle sale for an estimated +$180 weekly profit.",
+          "Lập phiếu nhập bổ sung 20 hộp bóng Franklin X-40 (tổng giá vốn $110).",
+          "Gợi ý gói ưu đãi mua vợt Joola tặng kèm quấn cán Tourna để tăng lợi nhuận ước tính +$180/tuần.",
         ],
       };
     }

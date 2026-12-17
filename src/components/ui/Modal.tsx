@@ -45,7 +45,7 @@ export function Modal({ isOpen, onClose, title, description, children }: ModalPr
           </div>
           <button
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label="Đóng hộp thoại"
             className="rounded-xl p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors"
           >
             <X className="h-5 w-5" />

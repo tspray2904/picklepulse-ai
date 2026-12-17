@@ -28,8 +28,8 @@ export function CommandPalette() {
 
   const items = [
     {
-      type: "Navigation",
-      title: "Go to Courts & Scheduling",
+      type: "Điều hướng",
+      title: "Đi tới Lịch sân & Đặt lịch",
       icon: CalendarCheck,
       action: () => {
         setActiveTab("courts");
@@ -37,8 +37,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Navigation",
-      title: "Buy Gear in Pro Shop Storefront",
+      type: "Điều hướng",
+      title: "Mua dụng cụ tại Cửa hàng Pro Shop",
       icon: ShoppingBag,
       action: () => {
         setActiveTab("shop");
@@ -46,8 +46,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Navigation",
-      title: "Go to Pro Shop Inventory",
+      type: "Điều hướng",
+      title: "Đi tới Kho hàng Pro Shop",
       icon: ShoppingBag,
       action: () => {
         setActiveTab("inventory");
@@ -55,8 +55,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Navigation",
-      title: "View Revenue & Occupancy Analytics",
+      type: "Điều hướng",
+      title: "Xem Phân tích Doanh thu & Công suất sân",
       icon: ReceiptText,
       action: () => {
         setActiveTab("financials");
@@ -64,8 +64,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Action",
-      title: "Ask AI Copilot for Today's Occupancy & Revenue",
+      type: "Thao tác",
+      title: "Hỏi Trợ lý AI về doanh thu và lấp đầy sân hôm nay",
       icon: Sparkles,
       action: () => {
         setCommandPaletteOpen(false);
@@ -73,8 +73,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Quick Search",
-      title: "Court 1 (Championship Indoor) - Acrylic Pro",
+      type: "Tìm nhanh",
+      title: "Sân 1 (Trong nhà - Thi đấu) - CushionX Pro",
       icon: CalendarCheck,
       action: () => {
         setActiveTab("courts");
@@ -82,8 +82,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Quick Search",
-      title: "Joola Perseus 3S 16mm - Ben Johns Signature",
+      type: "Tìm nhanh",
+      title: "Joola Perseus 3S 16mm - Phiên bản Ben Johns",
       icon: ShoppingBag,
       action: () => {
         setActiveTab("inventory");
@@ -91,7 +91,7 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Quick Search",
+      type: "Tìm nhanh",
       title: "Selkirk Vanguard Power Air Invikta",
       icon: ShoppingBag,
       action: () => {
@@ -100,8 +100,8 @@ export function CommandPalette() {
       },
     },
     {
-      type: "Action",
-      title: "Export Pro Shop Inventory Report (CSV)",
+      type: "Thao tác",
+      title: "Xuất báo cáo tồn kho Pro Shop (CSV)",
       icon: FileSpreadsheet,
       action: () => {
         setActiveTab("inventory");
@@ -118,7 +118,7 @@ export function CommandPalette() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Global search and quick actions"
+      aria-label="Tìm kiếm nhanh toàn hệ thống"
       className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={() => setCommandPaletteOpen(false)}
     >
@@ -134,7 +134,7 @@ export function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command, court, paddle, or search action..."
+            placeholder="Nhập lệnh, tên sân, mẫu vợt hoặc thao tác cần tìm..."
             className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
           />
           <kbd className="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] font-mono text-zinc-400">
@@ -146,7 +146,7 @@ export function CommandPalette() {
         <div className="max-h-80 overflow-y-auto p-2 divide-y divide-zinc-800/40">
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-xs text-zinc-500">
-              No matching commands or entities found for &quot;{query}&quot;.
+              Không tìm thấy kết quả phù hợp cho &quot;{query}&quot;.
             </div>
           ) : (
             filtered.map((item, index) => {
@@ -175,8 +175,8 @@ export function CommandPalette() {
 
         {/* Footer shortcuts */}
         <div className="flex items-center justify-between border-t border-zinc-800/80 px-4 py-2 bg-zinc-950/80 text-[11px] text-zinc-500">
-          <span>Navigate with arrows</span>
-          <span>Press Enter to select</span>
+          <span>Di chuyển bằng phím mũi tên</span>
+          <span>Nhấn Enter để chọn</span>
         </div>
       </div>
     </div>

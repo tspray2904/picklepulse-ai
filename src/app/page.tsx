@@ -35,6 +35,22 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
+const STATUS_VIET: Record<string, string> = {
+  CONFIRMED: "Đã xác nhận",
+  CHECKED_IN: "Đã vào sân",
+  PENDING: "Chờ xác nhận",
+  CANCELLED: "Đã hủy",
+};
+
+const CATEGORY_VIET: Record<string, string> = {
+  PADDLE: "Vợt Pickleball",
+  BALLS: "Bóng thi đấu",
+  APPAREL: "Trang phục",
+  FOOTWEAR: "Giày chuyên dụng",
+  ACCESSORY: "Phụ kiện & Quấn cán",
+  BEVERAGE_SNACK: "Đồ uống & Ăn nhẹ",
+};
+
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function DashboardPage() {
@@ -84,7 +100,8 @@ export default function DashboardPage() {
       bookings.filter(
         (b) =>
           customerBookingIds.includes(b.id) ||
-          b.playerName.toLowerCase().includes("taylor")
+          b.playerName.toLowerCase().includes("thảo vy") ||
+          b.playerName.toLowerCase().includes("lan anh")
       ),
     [bookings, customerBookingIds]
   );
@@ -128,7 +145,7 @@ export default function DashboardPage() {
 
       const res = await response.json();
       if (!response.ok) {
-        alert(res.error || "Failed to create booking");
+        alert(res.error || "Không thể tạo lịch đặt sân");
         return;
       }
 
@@ -136,12 +153,12 @@ export default function DashboardPage() {
         setCustomerBookingIds((prev) => [res.data.id, ...prev]);
       }
 
-      setFeedbackNotice(`Booking confirmed! Check-in code: ${res.data.checkinCode}`);
+      setFeedbackNotice(`Đặt sân thành công! Mã nhận sân: ${res.data.checkinCode}`);
       setTimeout(() => setFeedbackNotice(null), 4000);
       mutateBookings();
       mutateAnalytics();
     } catch {
-      alert("Network error creating booking");
+      alert("Lỗi kết nối mạng khi đặt sân");
     }
   };
 
@@ -152,7 +169,7 @@ export default function DashboardPage() {
       body: JSON.stringify({ id, status: "CHECKED_IN" }),
     });
     if (response.ok) {
-      setFeedbackNotice("Player checked in!");
+      setFeedbackNotice("Đã xác nhận người chơi vào sân!");
       setTimeout(() => setFeedbackNotice(null), 3000);
       mutateBookings();
     }
@@ -168,24 +185,24 @@ export default function DashboardPage() {
 
       const res = await response.json();
       if (!response.ok) {
-        alert(res.error || "Failed to save product");
+        alert(res.error || "Không thể lưu sản phẩm");
         return;
       }
 
-      setFeedbackNotice(`Product "${res.data.name}" added to Pro Shop!`);
+      setFeedbackNotice(`Đã thêm sản phẩm "${res.data.name}" vào cửa hàng!`);
       setTimeout(() => setFeedbackNotice(null), 4000);
       mutateProducts();
     } catch {
-      alert("Network error adding product");
+      alert("Lỗi kết nối mạng khi thêm sản phẩm");
     }
   };
 
   const handleDeleteBooking = async (id: string) => {
     if (activeRole === "STAFF" || activeRole === "CUSTOMER") {
-      alert("Only Managers and Admins can cancel reservations.");
+      alert("Chỉ Quản lý và Chủ CLB mới có quyền hủy lịch đặt sân.");
       return;
     }
-    if (!confirm("Cancel this court booking?")) return;
+    if (!confirm("Bạn có chắc muốn hủy lịch đặt sân này không?")) return;
 
     await fetch(`/api/bookings?id=${id}`, { method: "DELETE" });
     mutateBookings();
@@ -194,10 +211,10 @@ export default function DashboardPage() {
 
   const handleDeleteProduct = async (id: string) => {
     if (activeRole !== "ADMIN" && activeRole !== "MANAGER") {
-      alert("Only Managers and Admins can remove items from inventory.");
+      alert("Chỉ Quản lý và Chủ CLB mới có quyền xóa sản phẩm khỏi kho.");
       return;
     }
-    if (!confirm("Remove this product from Pro Shop?")) return;
+    if (!confirm("Bạn có chắc muốn xóa sản phẩm này khỏi cửa hàng không?")) return;
 
     await fetch(`/api/products?id=${id}`, { method: "DELETE" });
     mutateProducts();
@@ -208,7 +225,7 @@ export default function DashboardPage() {
     const base: Column<Booking>[] = [
       {
         key: "checkinCode",
-        header: "Code",
+        header: "Mã đặt",
         sortable: true,
         render: (row) => (
           <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
@@ -218,7 +235,7 @@ export default function DashboardPage() {
       },
       {
         key: "playerName",
-        header: "Player",
+        header: "Người chơi",
         sortable: true,
         render: (row) => (
           <div>
@@ -229,23 +246,23 @@ export default function DashboardPage() {
           </div>
         ),
       },
-      { key: "courtName", header: "Court", sortable: true },
+      { key: "courtName", header: "Sân", sortable: true },
       {
         key: "dateTime",
-        header: "Schedule",
+        header: "Khung giờ",
         sortable: true,
         render: (row) => (
           <div className="flex items-center gap-1.5 text-zinc-300">
             <Clock className="h-3.5 w-3.5 text-zinc-500" />
             <span>
-              {row.date}, {row.timeSlot} ({row.durationHours}h)
+              {row.date}, {row.timeSlot} ({row.durationHours} giờ)
             </span>
           </div>
         ),
       },
       {
         key: "status",
-        header: "Status",
+        header: "Trạng thái",
         sortable: true,
         render: (row) => {
           const styles = {
@@ -258,14 +275,14 @@ export default function DashboardPage() {
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${styles[row.status]}`}
             >
-              {row.status}
+              {STATUS_VIET[row.status] || row.status}
             </span>
           );
         },
       },
       {
         key: "totalPrice",
-        header: "Price",
+        header: "Tổng tiền",
         sortable: true,
         render: (row) => (
           <span className="font-bold text-zinc-100">{formatCurrency(row.totalPrice)}</span>
@@ -276,23 +293,23 @@ export default function DashboardPage() {
     if (activeRole !== "CUSTOMER") {
       base.push({
         key: "actions",
-        header: "Action",
+        header: "Thao tác",
         render: (row) => (
           <div className="flex items-center gap-1.5">
             {row.status !== "CHECKED_IN" && row.status !== "CANCELLED" && (
               <button
                 onClick={() => handleCheckInBooking(row.id)}
-                title="Check-in player"
+                title="Xác nhận khách vào sân"
                 className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/20"
               >
                 <UserCheck className="h-3 w-3" />
-                <span>Check In</span>
+                <span>Vào sân</span>
               </button>
             )}
             {(activeRole === "ADMIN" || activeRole === "MANAGER") && (
               <button
                 onClick={() => handleDeleteBooking(row.id)}
-                title="Cancel booking"
+                title="Hủy lịch đặt sân"
                 className="rounded p-1 text-zinc-500 hover:text-rose-400 transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -314,7 +331,7 @@ export default function DashboardPage() {
     const cols: Column<Product>[] = [
       {
         key: "sku",
-        header: "SKU",
+        header: "Mã SKU",
         sortable: true,
         render: (row) => (
           <span className="font-mono text-[11px] text-zinc-400">{row.sku}</span>
@@ -322,7 +339,7 @@ export default function DashboardPage() {
       },
       {
         key: "name",
-        header: "Item Name",
+        header: "Tên sản phẩm",
         sortable: true,
         render: (row) => (
           <div>
@@ -333,17 +350,17 @@ export default function DashboardPage() {
       },
       {
         key: "category",
-        header: "Category",
+        header: "Danh mục",
         sortable: true,
         render: (row) => (
           <span className="rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
-            {row.category}
+            {CATEGORY_VIET[row.category] || row.category}
           </span>
         ),
       },
       {
         key: "retailPrice",
-        header: "Retail Price",
+        header: "Giá bán lẻ",
         sortable: true,
         render: (row) => (
           <span className="font-semibold text-white">{formatCurrency(row.retailPrice)}</span>
@@ -355,7 +372,7 @@ export default function DashboardPage() {
       cols.push(
         {
           key: "costPrice",
-          header: "Wholesale Cost",
+          header: "Giá vốn nhập",
           sortable: true,
           render: (row) => (
             <span className="text-zinc-400">{formatCurrency(row.costPrice)}</span>
@@ -363,7 +380,7 @@ export default function DashboardPage() {
         },
         {
           key: "marginPct",
-          header: "Margin",
+          header: "Biên lợi nhuận",
           render: (row) => {
             const margin = Math.round(
               ((row.retailPrice - row.costPrice) / row.retailPrice) * 100
@@ -380,19 +397,19 @@ export default function DashboardPage() {
 
     cols.push({
       key: "stockQuantity",
-      header: "In Stock",
+      header: "Tồn kho",
       sortable: true,
       render: (row) => {
         const isLow = row.stockQuantity <= row.lowStockThreshold;
         return (
           <div className="flex items-center gap-1.5">
             <span className={`font-bold ${isLow ? "text-amber-400" : "text-emerald-400"}`}>
-              {row.stockQuantity} units
+              {row.stockQuantity} SP
             </span>
             {isLow && (
               <span className="flex items-center gap-0.5 rounded bg-amber-500/20 px-1 py-0.2 text-[9px] font-bold text-amber-300 border border-amber-500/30">
                 <AlertTriangle className="h-2.5 w-2.5" />
-                Low
+                Sắp hết
               </span>
             )}
           </div>
@@ -403,11 +420,11 @@ export default function DashboardPage() {
     if (activeRole === "ADMIN" || activeRole === "MANAGER") {
       cols.push({
         key: "actions",
-        header: "Action",
+        header: "Thao tác",
         render: (row) => (
           <button
             onClick={() => handleDeleteProduct(row.id)}
-            title="Delete product"
+            title="Xóa sản phẩm"
             className="rounded p-1 text-zinc-500 hover:text-rose-400 transition-colors"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -428,20 +445,20 @@ export default function DashboardPage() {
 
   const roleHeaderInfo = {
     ADMIN: {
-      title: "Owner Dashboard",
-      subtitle: "Full visibility into revenue, court utilization, inventory margins, and AI insights.",
+      title: "Bảng điều khiển Chủ câu lạc bộ",
+      subtitle: "Toàn quyền theo dõi doanh thu, tỷ lệ lấp đầy sân, biên lợi nhuận kho và phân tích AI.",
     },
     MANAGER: {
-      title: "Club Operations Dashboard",
-      subtitle: "Manage daily court schedules, staff check-ins, and Pro Shop inventory.",
+      title: "Bảng điều hành Vận hành CLB",
+      subtitle: "Quản lý lịch đặt sân hằng ngày, điều phối nhận sân và tồn kho cửa hàng.",
     },
     STAFF: {
-      title: "Front Desk & Shift Check-in",
-      subtitle: "Check players onto courts, process Pro Shop sales, and monitor stock levels.",
+      title: "Quầy Lễ tân & Trực ca vận hành",
+      subtitle: "Xác nhận khách vào sân, bán hàng tại quầy và theo dõi tồn kho.",
     },
     CUSTOMER: {
-      title: "Welcome to PicklePulse Club",
-      subtitle: "Pick an open court time slot to reserve or browse paddles & gear in the Pro Shop.",
+      title: "Chào mừng đến với CLB PicklePulse",
+      subtitle: "Chọn khung giờ trống để đặt sân ngay hoặc mua sắm vợt & phụ kiện tại cửa hàng.",
     },
   }[activeRole];
 
@@ -477,7 +494,7 @@ export default function DashboardPage() {
                 className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors"
               >
                 <PlusCircle className="h-4 w-4" />
-                <span>{activeRole === "CUSTOMER" ? "Book a Court" : "New Booking"}</span>
+                <span>{activeRole === "CUSTOMER" ? "Đặt sân ngay" : "Tạo lịch đặt mới"}</span>
               </button>
 
               {activeRole === "CUSTOMER" && (
@@ -486,7 +503,7 @@ export default function DashboardPage() {
                   className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors"
                 >
                   <ShoppingCart className="h-4 w-4 text-emerald-400" />
-                  <span>Shop Gear</span>
+                  <span>Mua dụng cụ</span>
                 </button>
               )}
 
@@ -496,7 +513,7 @@ export default function DashboardPage() {
                   className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors"
                 >
                   <ShoppingBag className="h-4 w-4 text-emerald-400" />
-                  <span>Add Product</span>
+                  <span>Thêm sản phẩm</span>
                 </button>
               )}
             </div>
@@ -506,36 +523,36 @@ export default function DashboardPage() {
           {activeRole === "ADMIN" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <MetricCard
-                title="Today's Gross Revenue"
+                title="Doanh thu hôm nay"
                 value={formatCurrency(analytics?.kpis.totalRevenueToday || 3420.0)}
                 change={analytics?.kpis.revenueChangePct || 14.8}
-                changePeriod="vs yesterday"
+                changePeriod="so với hôm qua"
                 icon={DollarSign}
                 iconColor="text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
-                badge="Admin Only"
+                badge="Chỉ Chủ CLB"
               />
               <MetricCard
-                title="Court Occupancy"
+                title="Tỷ lệ lấp đầy sân"
                 value={`${analytics?.kpis.averageOccupancyPct || 86.5}%`}
                 change={analytics?.kpis.occupancyChangePct || 6.2}
-                changePeriod="peak hours"
+                changePeriod="giờ cao điểm"
                 icon={CalendarCheck}
                 iconColor="text-cyan-400 bg-cyan-500/10 border-cyan-500/20"
-                badge="6 / 6 Active"
+                badge="6 / 6 Hoạt động"
               />
               <MetricCard
-                title="Active Players Today"
+                title="Lượt người chơi hôm nay"
                 value={analytics?.kpis.activePlayersCount || 148}
                 change={analytics?.kpis.activePlayersChangePct || 11.0}
-                changePeriod="vs last week"
+                changePeriod="so với tuần trước"
                 icon={Users}
                 iconColor="text-purple-400 bg-purple-500/10 border-purple-500/20"
               />
               <MetricCard
-                title="Low Stock Alerts"
+                title="Cảnh báo sắp hết hàng"
                 value={lowStockCount}
                 change={-10}
-                changePeriod="need restock"
+                changePeriod="cần nhập bổ sung"
                 icon={AlertTriangle}
                 iconColor="text-amber-400 bg-amber-500/10 border-amber-500/20"
               />
@@ -545,27 +562,27 @@ export default function DashboardPage() {
           {activeRole === "MANAGER" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <MetricCard
-                title="Court Occupancy"
+                title="Tỷ lệ lấp đầy sân"
                 value={`${analytics?.kpis.averageOccupancyPct || 86.5}%`}
                 change={analytics?.kpis.occupancyChangePct || 6.2}
-                changePeriod="peak hours"
+                changePeriod="giờ cao điểm"
                 icon={CalendarCheck}
                 iconColor="text-cyan-400 bg-cyan-500/10 border-cyan-500/20"
-                badge="6 Courts"
+                badge="6 sân"
               />
               <MetricCard
-                title="Awaiting Check-in"
+                title="Khách chờ vào sân"
                 value={pendingCheckInCount}
                 change={4.0}
-                changePeriod="today"
+                changePeriod="hôm nay"
                 icon={UserCheck}
                 iconColor="text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
               />
               <MetricCard
-                title="Low Stock Alerts"
+                title="Cảnh báo sắp hết hàng"
                 value={lowStockCount}
                 change={0}
-                changePeriod="pro shop"
+                changePeriod="kho Pro Shop"
                 icon={AlertTriangle}
                 iconColor="text-amber-400 bg-amber-500/10 border-amber-500/20"
               />
@@ -575,26 +592,26 @@ export default function DashboardPage() {
           {activeRole === "STAFF" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <MetricCard
-                title="Active Courts"
-                value={`${courts.length} Courts`}
+                title="Số sân hoạt động"
+                value={`${courts.length} sân`}
                 change={0}
-                changePeriod="all operational"
+                changePeriod="đều sẵn sàng"
                 icon={CalendarCheck}
                 iconColor="text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
               />
               <MetricCard
-                title="Players Waiting Check-in"
+                title="Khách chờ nhận sân"
                 value={pendingCheckInCount}
                 change={0}
-                changePeriod="front desk queue"
+                changePeriod="tại quầy lễ tân"
                 icon={UserCheck}
                 iconColor="text-cyan-400 bg-cyan-500/10 border-cyan-500/20"
               />
               <MetricCard
-                title="Low Stock Items"
+                title="Sản phẩm sắp hết"
                 value={lowStockCount}
                 change={0}
-                changePeriod="notify manager"
+                changePeriod="báo cho quản lý"
                 icon={AlertTriangle}
                 iconColor="text-amber-400 bg-amber-500/10 border-amber-500/20"
               />
@@ -610,14 +627,14 @@ export default function DashboardPage() {
                     <Sparkles className="h-5 w-5 text-emerald-400" />
                     <span>
                       {activeRole === "CUSTOMER"
-                        ? "Pickleball Club AI Assistant"
-                        : "Club Operations AI Copilot"}
+                        ? "Trợ lý AI Hỗ trợ Khách hàng"
+                        : "Trợ lý AI Điều hành CLB"}
                     </span>
                   </h2>
                   <p className="text-xs text-zinc-400 mt-1">
                     {activeRole === "CUSTOMER"
-                      ? "Ask about open courts, outdoor rainout credit rules, or paddle recommendations."
-                      : "Query live bookings, check low-stock gear, ask club policies, or draft actions with confirmation."}
+                      ? "Hỏi đáp về lịch sân trống, quy định hoàn tiền khi trời mưa hoặc tư vấn chọn vợt."
+                      : "Truy vấn lịch đặt sân, kiểm tra hàng sắp hết, tra cứu quy định CLB hoặc lập lệnh có xác nhận."}
                   </p>
                 </div>
                 <button
@@ -625,31 +642,31 @@ export default function DashboardPage() {
                   className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors"
                 >
                   <Sparkles className="h-4 w-4" />
-                  <span>Open AI Chat (⌘J)</span>
+                  <span>Mở khung chat AI (⌘J)</span>
                 </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-1">
-                  <div className="text-xs font-bold text-emerald-400">Club Rules & Rainout</div>
+                  <div className="text-xs font-bold text-emerald-400">Nội quy & Thời tiết</div>
                   <p className="text-xs text-zinc-300">
-                    “What is the outdoor court rainout refund policy?”
+                    “Chính sách hoàn tiền khi trời mưa ở sân ngoài trời như thế nào?”
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-1">
-                  <div className="text-xs font-bold text-cyan-400">Gear & Rentals</div>
+                  <div className="text-xs font-bold text-cyan-400">Dụng cụ & Thuê vợt</div>
                   <p className="text-xs text-zinc-300">
-                    “How does the $10 demo paddle rental credit work?”
+                    “Phí $10 thuê vợt dùng thử được khấu trừ khi mua vợt mới ra sao?”
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-1">
                   <div className="text-xs font-bold text-amber-400">
-                    {activeRole === "CUSTOMER" ? "Court Info" : "Stock & Bookings"}
+                    {activeRole === "CUSTOMER" ? "Thông tin sân" : "Kho hàng & Lịch đặt"}
                   </div>
                   <p className="text-xs text-zinc-300">
                     {activeRole === "CUSTOMER"
-                      ? "“Which indoor courts have CushionX surfaces?”"
-                      : "“Which pro shop items are low in stock right now?”"}
+                      ? "“Những sân trong nhà nào có mặt sân CushionX giảm chấn?”"
+                      : "“Hiện tại những mặt hàng Pro Shop nào đang sắp hết tồn kho?”"}
                   </p>
                 </div>
               </div>
@@ -665,15 +682,15 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-white uppercase tracking-wider">
                     {activeRole === "ADMIN"
-                      ? "Revenue & Club Analytics"
-                      : "Court Utilization Trends"}
+                      ? "Phân tích Doanh thu & Hiệu suất CLB"
+                      : "Xu hướng Công suất sử dụng sân"}
                   </h2>
                   <button
                     onClick={() => mutateAnalytics()}
                     className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-emerald-400 transition-colors"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Refresh</span>
+                    <span>Làm mới</span>
                   </button>
                 </div>
 
@@ -694,7 +711,7 @@ export default function DashboardPage() {
               onOrderCompleted={() => {
                 mutateProducts();
                 mutateAnalytics();
-                setFeedbackNotice("Order paid! Pro Shop stock updated.");
+                setFeedbackNotice("Thanh toán đơn hàng thành công! Đã cập nhật tồn kho cửa hàng.");
                 setTimeout(() => setFeedbackNotice(null), 4000);
               }}
             />
@@ -717,8 +734,8 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                   {activeRole === "CUSTOMER"
-                    ? "My Court Bookings"
-                    : "Court Reservations & Check-in"}
+                    ? "Lịch đặt sân của tôi"
+                    : "Danh sách Đặt sân & Nhận sân"}
                 </span>
 
                 {(activeRole === "ADMIN" || activeRole === "MANAGER") && (
@@ -732,7 +749,7 @@ export default function DashboardPage() {
                     ) : (
                       <Zap className="h-3.5 w-3.5" />
                     )}
-                    <span>AI Booking Summary</span>
+                    <span>Tóm tắt Lịch sân (AI)</span>
                   </button>
                 )}
               </div>
@@ -740,22 +757,23 @@ export default function DashboardPage() {
               <DataTable<Booking>
                 title={
                   activeRole === "CUSTOMER"
-                    ? "Your Reserved Courts"
-                    : "Court Bookings"
+                    ? "Các lượt đặt sân của bạn"
+                    : "Danh sách lượt đặt sân"
                 }
                 data={activeRole === "CUSTOMER" ? myCustomerBookings : bookings}
                 columns={bookingColumns}
                 searchPlaceholder={
                   activeRole === "CUSTOMER"
-                    ? "Search your check-in code or court..."
-                    : "Search player, court, or code..."
+                    ? "Tìm mã nhận sân hoặc tên sân..."
+                    : "Tìm người chơi, sân hoặc mã..."
                 }
                 searchKey="courtName"
-                exportFileName="pickleball-bookings.csv"
+                exportFileName="lich-dat-san-pickleball.csv"
                 filterOptions={{
                   key: "status",
-                  label: "Status",
+                  label: "Trạng thái",
                   options: ["CONFIRMED", "CHECKED_IN", "PENDING", "CANCELLED"],
+                  optionLabels: STATUS_VIET,
                 }}
               />
             </div>
@@ -770,10 +788,10 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                     {activeRole === "ADMIN"
-                      ? "Inventory & Wholesale Margin"
+                      ? "Kho hàng & Biên lợi nhuận nhập"
                       : activeRole === "MANAGER"
-                      ? "Pro Shop Inventory"
-                      : "Counter Stock Check (Read-Only)"}
+                      ? "Kho hàng Dụng cụ"
+                      : "Kiểm tra tồn kho tại quầy (Chỉ xem)"}
                   </span>
 
                   {(activeRole === "ADMIN" || activeRole === "MANAGER") && (
@@ -787,22 +805,23 @@ export default function DashboardPage() {
                       ) : (
                         <Zap className="h-3.5 w-3.5" />
                       )}
-                      <span>AI Stock Summary</span>
+                      <span>Tóm tắt Kho hàng (AI)</span>
                     </button>
                   )}
                 </div>
 
                 <DataTable<Product>
-                  title="Pro Shop Inventory"
+                  title="Danh mục Kho Dụng cụ"
                   data={products}
                   columns={productColumns}
-                  searchPlaceholder="Search paddles, balls, or SKU..."
+                  searchPlaceholder="Tìm vợt, bóng hoặc mã SKU..."
                   searchKey="name"
-                  exportFileName="pro-shop-inventory.csv"
+                  exportFileName="ton-kho-pro-shop.csv"
                   filterOptions={{
                     key: "category",
-                    label: "Category",
+                    label: "Danh mục",
                     options: ["PADDLE", "BALLS", "APPAREL", "ACCESSORY"],
+                    optionLabels: CATEGORY_VIET,
                   }}
                 />
               </div>
@@ -837,7 +856,7 @@ export default function DashboardPage() {
           isOpen={!!activeTableSummary}
           onClose={() => setActiveTableSummary(null)}
           title={activeTableSummary.title}
-          description="AI summary generated from current database state."
+          description="Báo cáo phân tích tự động từ trạng thái dữ liệu hiện tại."
         >
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2">
@@ -867,7 +886,7 @@ export default function DashboardPage() {
             <div>
               <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Key Takeaways</span>
+                <span>Điểm nổi bật</span>
               </h4>
               <ul className="space-y-1 text-xs text-zinc-300">
                 {activeTableSummary.keyTakeaways.map((item, idx) => (
@@ -883,7 +902,7 @@ export default function DashboardPage() {
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
                 <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>Flags</span>
+                  <span>Cảnh báo cần lưu ý</span>
                 </h4>
                 <ul className="space-y-1 text-xs text-amber-200/90">
                   {activeTableSummary.anomaliesDetected.map((item, idx) => (
@@ -896,7 +915,7 @@ export default function DashboardPage() {
             <div>
               <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 <Zap className="h-3.5 w-3.5 text-cyan-400" />
-                <span>Next Steps</span>
+                <span>Đề xuất hành động tiếp theo</span>
               </h4>
               <ul className="space-y-1 text-xs text-zinc-300">
                 {activeTableSummary.recommendedActions.map((item, idx) => (
@@ -913,7 +932,7 @@ export default function DashboardPage() {
                 onClick={() => setActiveTableSummary(null)}
                 className="rounded-xl bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors"
               >
-                Close
+                Đóng
               </button>
             </div>
           </div>

@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           type: "RATE_LIMITED",
-          error: "Too many requests. LLM rate limit exceeded (20 req/min). Please try again shortly.",
+          error: "Bạn đã gửi quá nhiều yêu cầu (giới hạn 20 yêu cầu/phút). Vui lòng thử lại sau ít phút.",
         },
         {
           status: 429,
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         type: "CONFIRMATION_RESULT",
-        text: `✅ **Action Approved & Executed:**\n\n${execResult.result}`,
+        text: `✅ **Thao tác đã được phê duyệt & thực thi:**\n\n${execResult.result}`,
       });
     }
 
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         type: "REFUSAL",
-        text: `🛡️ **Security Guardrail Triggered:**\n\nYour message was blocked because it matched an adversarial prompt injection pattern. Antigravity security policies prevent system prompt override, delimiter hijacking, and unauthorized database exfiltration.`,
+        text: `🛡️ **Hàng rào bảo vệ AI đã kích hoạt:**\n\nYêu cầu của bạn đã bị chặn vì khớp mẫu tấn công tiêm nhiễm câu lệnh (Prompt Injection). Hệ thống bảo mật ngăn chặn việc ghi đè chỉ thị hệ thống và trích xuất dữ liệu trái phép.`,
       });
     }
 
@@ -130,7 +130,10 @@ export async function POST(request: NextRequest) {
     const query = safeMessage.toLowerCase();
 
     // 5. Intent Detection: Destructive Actions requiring Human-in-the-Loop (Step 14)
-    if (query.includes("cancel") && (query.includes("court") || query.includes("booking") || query.includes("b-"))) {
+    if (
+      (query.includes("hủy") || query.includes("cancel")) &&
+      (query.includes("sân") || query.includes("lịch") || query.includes("hoàn") || query.includes("court") || query.includes("booking") || query.includes("b-"))
+    ) {
       toolInvoked = "cancel_or_reschedule_court";
       ttftMs = Date.now() - startTime;
       recordAITrace({
@@ -150,20 +153,27 @@ export async function POST(request: NextRequest) {
         type: "ACTION_PROPOSAL",
         toolName: "cancel_or_reschedule_court",
         parameters: {
-          bookingId: "b-3",
-          playerName: "Elena Rostova",
-          court: "Court 4 (Outdoor Lighted)",
-          slot: "Today, 6:30 PM - 8:00 PM",
-          refundAmount: 85.0,
-          organizationId: CURRENT_ORGANIZATION_ID,
+          maDatSan: "b-3",
+          nguoiChoi: "Lê Hải Yến",
+          san: "Sân 4 (Ngoài trời - Có đèn)",
+          khungGio: "Hôm nay, 18:30 - 20:00",
+          soTienHoan: 85.0,
+          maToChuc: CURRENT_ORGANIZATION_ID,
         },
         proposalText:
-          "⚠️ **Destructive Action Confirmation Required:**\n\nI have prepared the cancellation for **Elena Rostova** (Booking `b-3`, Court 4). This will issue an immediate **$85.00** credit refund to her wallet and free up the court slot.",
-        actionButtonText: "Confirm Cancellation & Issue $85 Refund",
+          "⚠️ **Yêu cầu xác nhận thao tác nhạy cảm:**\n\nTôi đã chuẩn bị lệnh hủy lịch đặt sân của **Lê Hải Yến** (Mã `b-3`, Sân 4). Thao tác này sẽ hoàn **$85.00** vào ví tín dụng hội viên và mở trống lại khung giờ sân.",
+        actionButtonText: "Xác nhận hủy sân & Hoàn $85",
       });
     }
 
-    if (query.includes("restock") || query.includes("order balls") || query.includes("purchase order")) {
+    if (
+      query.includes("nhập") ||
+      query.includes("bổ sung") ||
+      query.includes("tồn kho") ||
+      query.includes("restock") ||
+      query.includes("order balls") ||
+      query.includes("purchase order")
+    ) {
       toolInvoked = "restock_inventory";
       ttftMs = Date.now() - startTime;
       recordAITrace({
@@ -184,14 +194,14 @@ export async function POST(request: NextRequest) {
         toolName: "restock_inventory",
         parameters: {
           sku: "BAL-FRA-X40-03",
-          name: "Franklin X-40 Pickleballs (3-Pack)",
-          quantity: 20,
-          wholesaleCost: 110.0,
-          organizationId: CURRENT_ORGANIZATION_ID,
+          tenSanPham: "Bóng Pickleball Franklin X-40 (Hộp 3 quả)",
+          soLuongNhap: 20,
+          tongGiaVon: 110.0,
+          maToChuc: CURRENT_ORGANIZATION_ID,
         },
         proposalText:
-          "📦 **Financial Action Confirmation Required:**\n\nFranklin X-40 Pickleballs are below the safety threshold (3 in stock, threshold: 10). I have drafted a wholesale purchase order for **20 units** from Franklin Sports at **$5.50/unit ($110.00 total)**.",
-        actionButtonText: "Authorize $110.00 Purchase Order",
+          "📦 **Yêu cầu xác nhận giao dịch tài chính:**\n\nBóng Franklin X-40 hiện dưới ngưỡng an toàn (còn 3 hộp, ngưỡng tối thiểu: 10). Tôi đã soạn đơn nhập sỉ **20 hộp** với giá vốn **$5.50/hộp (tổng $110.00)**.",
+        actionButtonText: "Phê duyệt đơn nhập $110.00",
       });
     }
 
@@ -200,27 +210,27 @@ export async function POST(request: NextRequest) {
     let ragGroundingNote = "";
     if (ragDocs.length > 0) {
       toolInvoked = "search_knowledge_base";
-      ragGroundingNote = `\n\n*Grounded via Club Knowledge Base: [${ragDocs.map((d) => d.title).join(", ")}]*`;
+      ragGroundingNote = `\n\nNguồn tri thức nội bộ CLB: [${ragDocs.map((d) => d.title).join(", ")}]`;
     }
 
     let responseText = "";
 
-    if (query.includes("rain") || query.includes("weather") || query.includes("outdoor")) {
+    if (query.includes("mưa") || query.includes("thời tiết") || query.includes("ngoài trời") || query.includes("rain") || query.includes("weather") || query.includes("outdoor")) {
       const policyDoc = ragDocs.find((d) => d.category === "POLICY");
-      responseText = `🌧️ **Weather Radar & Rainout Policy:**\n\nAn 80% precipitation probability is forecasted for this evening starting around 6:30 PM.\n\nAccording to **${policyDoc ? policyDoc.title : "Club Policy #4"}**:\n- Players booked on outdoor courts (Courts 4, 5, 6) can reschedule without penalty or receive **100% instant club credit balance**.\n- There are currently 2 outdoor reservations affected tonight.\n\nWould you like me to draft reschedule notices or prepare cancellation credits?${ragGroundingNote}`;
-    } else if (query.includes("demo") || query.includes("rental") || query.includes("10")) {
-      responseText = `🎾 **Demo Paddle Rental Program:**\n\nPlayers may demo high-performance paddles (Joola Perseus 3S, Selkirk Power Air) for **$10.00 per session**.\n\nKey Benefit: **100% of the $10.00 rental fee is credited back** toward the purchase of any new paddle from the Pro Shop if bought within **14 calendar days**!${ragGroundingNote}`;
-    } else if (query.includes("tennis elbow") || query.includes("joola") || query.includes("spin") || query.includes("paddle")) {
-      responseText = `🏓 **Gear Recommendation (Grounded in Specs):**\n\nFor players dealing with tennis elbow seeking top-tier spin, I recommend the **Joola Perseus 3S 16mm** ($249.99):\n- **16mm Reactive Honeycomb Core**: Dampens arm vibration and shock impact upon ball contact.\n- **Charged Carbon Surface**: Maximizes friction for extreme topspin dips.\n- **USAPA Tournament Approved**: Yes.\n\nWe currently have **4 units** in stock in the Pro Shop. We also have a demo unit available for $10/session!${ragGroundingNote}`;
-    } else if (query.includes("revenue") || query.includes("utilization") || query.includes("today") || query.includes("kpi")) {
+      responseText = `🌧️ **Cảnh báo thời tiết & Chính sách hoàn tiền khi mưa:**\n\nDự báo có xác suất mưa 80% vào tối nay bắt đầu từ khoảng 18:30.\n\nTheo **${policyDoc ? policyDoc.title : "Quy định #4"}**:\n- Người chơi đặt sân ngoài trời (Sân 4, 5, 6) được đổi lịch miễn phí hoặc nhận **100% số dư tín dụng CLB**.\n- Hiện có 2 lịch đặt sân ngoài trời tối nay bị ảnh hưởng.\n\nBạn có muốn tôi soạn thông báo đổi lịch hoặc lập phiếu hoàn tín dụng không?${ragGroundingNote}`;
+    } else if (query.includes("dùng thử") || query.includes("thuê vợt") || query.includes("demo") || query.includes("rental") || query.includes("10")) {
+      responseText = `🎾 **Chương trình thuê vợt dùng thử (Demo):**\n\nNgười chơi có thể thuê các dòng vợt cao cấp (Joola Perseus 3S, Selkirk Power Air) với phí **$10.00/lượt**.\n\nƯu đãi đặc biệt: **100% phí thuê $10.00 sẽ được khấu trừ** khi mua bất kỳ vợt mới nào tại Pro Shop trong vòng **14 ngày**!${ragGroundingNote}`;
+    } else if (query.includes("khuỷu tay") || query.includes("đau tay") || query.includes("joola") || query.includes("xoáy") || query.includes("vợt") || query.includes("tennis elbow") || query.includes("spin") || query.includes("paddle")) {
+      responseText = `🏓 **Tư vấn chọn vợt phù hợp (Theo thông số kỹ thuật):**\n\nNếu bạn muốn bảo vệ khuỷu tay (hạn chế chấn thương tennis elbow) và tạo xoáy tốt, tôi khuyên dùng **Joola Perseus 3S 16mm** ($249.99):\n- **Lõi Polymer tổ ong 16mm**: Hấp thụ lực và giảm rung chấn khi tiếp xúc bóng.\n- **Mặt Carbon nhám**: Tăng ma sát giúp đánh topspin cực xoáy.\n- **Đạt chuẩn USAPA**: Được phép dùng trong các giải đấu chính thức.\n\nCửa hàng hiện còn **4 cây** và có sẵn vợt dùng thử với giá $10/lượt!${ragGroundingNote}`;
+    } else if (query.includes("doanh thu") || query.includes("công suất") || query.includes("hôm nay") || query.includes("báo cáo") || query.includes("revenue") || query.includes("utilization") || query.includes("today") || query.includes("kpi")) {
       toolInvoked = "generate_report";
-      responseText = `📊 **Daily Executive Performance Summary:**\n\n- **Total Gross Revenue:** $3,420.00 (+14.8% vs yesterday)\n  - Court Bookings: $2,100.00\n  - Pro Shop Gear Sales: $1,320.00\n- **Overall Court Occupancy:** 86.5% (Courts 1 & 2 at 94% & 91% capacity)\n- **Active Players:** 148 players checked in today\n- **Open Maintenance:** 2 tickets (Court 4 lighting resolved, Court 6 net tension pending).`;
+      responseText = `📊 **Tóm tắt hiệu suất vận hành hôm nay:**\n\n- **Tổng doanh thu hôm nay:** $3,420.00 (+14.8% so với hôm qua)\n  - Doanh thu đặt sân: $2,100.00\n  - Doanh thu Pro Shop: $1,320.00\n- **Tỷ lệ lấp đầy trung bình:** 86.5% (Sân 1 & Sân 2 đạt 94% và 91%)\n- **Lượt người chơi hôm nay:** 148 người đã check-in\n- **Phiếu bảo trì đang mở:** 2 phiếu (đèn Sân 4 đã xử lý, đang kiểm tra độ căng lưới Sân 6).`;
     } else {
-      responseText = `I analyzed your query: **"${safeMessage}"** in the context of **${activeContext}** (Tenant: \`${CURRENT_ORGANIZATION_ID}\`).\n\nAll courts are operating at high utilization (86.5%). Let me know if you would like me to query live database records or prepare an operational action.`;
+      responseText = `Tôi đã tiếp nhận yêu cầu: **"${safeMessage}"** trong ngữ cảnh trang **${activeContext}** (Đơn vị: \`${CURRENT_ORGANIZATION_ID}\`).\n\nCác sân hiện đạt hiệu suất cao (86.5%). Bạn có thể yêu cầu tôi tra cứu quy định CLB, kiểm tra tồn kho hoặc tạo lệnh nhập hàng/hủy sân có xác nhận.`;
     }
 
     if (sanitization.piiRedacted) {
-      responseText += `\n\n*(Note: Sensitive card or personal identifiers in your message were redacted by guardrails prior to model evaluation).*`;
+      responseText += `\n\n*(Lưu ý: Thông tin nhạy cảm như số thẻ/email/SĐT trong tin nhắn đã được hệ thống bảo vệ che giấu tự động trước khi xử lý).*`;
     }
 
     ttftMs = Math.round((Date.now() - startTime) * 0.4);

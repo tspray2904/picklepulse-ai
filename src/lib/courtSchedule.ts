@@ -7,10 +7,7 @@ export interface TimeSlotOption {
 }
 
 export function formatSlotLabel(hour24: number, minute: number): string {
-  const period = hour24 >= 12 ? "PM" : "AM";
-  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  const minStr = minute === 0 ? "00" : String(minute).padStart(2, "0");
-  return `${hour12}:${minStr} ${period}`;
+  return `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
 export function timeToMinutes(timeStr: string): number {

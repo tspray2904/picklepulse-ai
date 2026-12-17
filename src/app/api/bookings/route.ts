@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: `Court slot collision: ${conflict.courtName} is already reserved at ${conflict.timeSlot} (${conflict.durationHours}h).`,
+          error: `Trùng khung giờ: ${conflict.courtName} đã có người đặt lúc ${conflict.timeSlot} (${conflict.durationHours} giờ).`,
         },
         { status: 409 }
       );
@@ -61,7 +61,7 @@ export async function DELETE(request: NextRequest) {
 
   if (!id) {
     return NextResponse.json(
-      { success: false, error: "Missing required booking id" },
+      { success: false, error: "Thiếu mã đặt sân (id)" },
       { status: 400 }
     );
   }
@@ -69,12 +69,12 @@ export async function DELETE(request: NextRequest) {
   const removed = db.deleteBooking(id);
   if (!removed) {
     return NextResponse.json(
-      { success: false, error: "Booking record not found" },
+      { success: false, error: "Không tìm thấy lịch đặt sân" },
       { status: 404 }
     );
   }
 
-  return NextResponse.json({ success: true, message: `Booking ${id} deleted.` });
+  return NextResponse.json({ success: true, message: `Đã hủy đặt sân ${id}.` });
 }
 
 export async function PATCH(request: NextRequest) {
@@ -84,7 +84,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!id || !["CONFIRMED", "CHECKED_IN", "PENDING", "CANCELLED"].includes(status)) {
       return NextResponse.json(
-        { success: false, error: "Valid booking 'id' and 'status' required." },
+        { success: false, error: "Cần truyền mã đặt sân (id) và trạng thái hợp lệ." },
         { status: 400 }
       );
     }
@@ -92,7 +92,7 @@ export async function PATCH(request: NextRequest) {
     const updated = db.updateBookingStatus(id, status);
     if (!updated) {
       return NextResponse.json(
-        { success: false, error: "Booking record not found" },
+        { success: false, error: "Không tìm thấy lịch đặt sân" },
         { status: 404 }
       );
     }
@@ -100,7 +100,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to update booking" },
+      { success: false, error: err.message || "Cập nhật lịch đặt sân thất bại" },
       { status: 400 }
     );
   }
